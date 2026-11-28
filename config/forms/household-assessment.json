@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/household-assessment.json",
+  "title": "Humanitarian Household Vulnerability & Rapid Needs Assessment",
+  "x-zh-form": {
+    "formId": "zh-form-household-assessment",
+    "version": "2.0.0",
+    "domain": "NGO",
+    "fhirResourceType": "QuestionnaireResponse",
+    "targetMfe": "zh-mfe-ngo-assessments",
+    "labels": {
+      "en": "Household Vulnerability & Rapid Needs Assessment",
+      "bn": "খানাভিত্তিক ঝুঁকি ও জরুরি চাহিদা মূল্যায়ন"
+    }
+  },
+  "type": "object",
+  "required": [
+    "household_size",
+    "head_of_household_gender",
+    "primary_water_source",
+    "shelter_damage_severity",
+    "food_consumption_meals_yesterday",
+    "pregnant_or_lactating_present",
+    "unvaccinated_children_present"
+  ],
+  "properties": {
+    "household_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30,
+      "x-zh-labels": {
+        "en": "Total Household Members",
+        "bn": "পরিবারের মোট সদস্য সংখ্যা"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "63512-8",
+        "display": "People in household"
+      }
+    },
+    "head_of_household_gender": {
+      "type": "string",
+      "enum": ["MALE", "FEMALE", "CHILD_HEADED", "ELDERLY_60_PLUS"],
+      "x-zh-labels": {
+        "en": "Head of Household Profile",
+        "bn": "খানা প্রধানের ধরন"
+      },
+      "x-zh-options": {
+        "MALE": { "en": "Adult Male Headed", "bn": "প্রাপ্তবয়স্ক পুরুষ প্রধান" },
+        "FEMALE": { "en": "Single Female Headed (Vulnerability +2)", "bn": "একক নারী প্রধান (ঝুঁকি +২)" },
+        "CHILD_HEADED": { "en": "Child Headed (< 18 yrs, Vulnerability +4)", "bn": "শিশু প্রধান (< ১৮ বছর, ঝুঁকি +৪)" },
+        "ELDERLY_60_PLUS": { "en": "Elderly Headed (60+ yrs, Vulnerability +2)", "bn": "বয়স্ক প্রধান (৬০+ বছর, ঝুঁকি +২)" }
+      }
+    },
+    "primary_water_source": {
+      "type": "string",
+      "enum": ["TUBEWELL_SAFE", "PIPED_CHLORINATED", "SURFACE_UNPROTECTED", "TRUCKED_EMERGENCY"],
+      "x-zh-labels": {
+        "en": "Primary Drinking Water Source",
+        "bn": "খাবার পানির প্রধান উৎস"
+      },
+      "x-zh-options": {
+        "TUBEWELL_SAFE": { "en": "Protected Deep Tubewell", "bn": "নিরাপদ গভীর নলকূপ" },
+        "PIPED_CHLORINATED": { "en": "Treated / Chlorinated Tap Stand", "bn": "বিশুদ্ধকৃত পাইপলাইন পানি" },
+        "SURFACE_UNPROTECTED": { "en": "Unprotected Pond / River / Canal", "bn": "অনিরাপদ পুকুর / নদী / খালের পানি" },
+        "TRUCKED_EMERGENCY": { "en": "Emergency Water Trucking", "bn": "জরুরি ওয়াটার ট্রাকিং" }
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "96779-4",
+        "display": "Drinking water source"
+      }
+    },
+    "shelter_damage_severity": {
+      "type": "string",
+      "enum": ["INTACT", "MINOR_REPAIR", "MAJOR_DAMAGE", "DESTROYED"],
+      "x-zh-labels": {
+        "en": "Shelter Structural Condition",
+        "bn": "বসতঘরের বর্তমান অবস্থা"
+      },
+      "x-zh-options": {
+        "INTACT": { "en": "Intact / Weatherproof", "bn": "ভালো ও নিরাপদ অবস্থায় আছে" },
+        "MINOR_REPAIR": { "en": "Minor Tarpaulin / Roof Damage", "bn": "আংশিক ছাউনি ক্ষতিগ্রস্ত" },
+        "MAJOR_DAMAGE": { "en": "Major Structural Damage", "bn": "গুরুতর অবকাঠামোগত ক্ষতি" },
+        "DESTROYED": { "en": "Completely Destroyed / Displaced", "bn": "সম্পূর্ণ ধ্বংসপ্রাপ্ত / গৃহহীন" }
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "71802-3",
+        "display": "Housing status"
+      }
+    },
+    "emergency_shelter_kit_needed": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": {
+        "en": "Immediate Emergency Shelter & NFI Kit Required?",
+        "bn": "তাৎক্ষণিক জরুরি আশ্রয় ও NFI কিট প্রয়োজন কি?"
+      }
+    },
+    "food_consumption_meals_yesterday": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5,
+      "x-zh-labels": {
+        "en": "Meals Consumed by Household Yesterday",
+        "bn": "গতকাল পরিবারের সদস্যরা কত বেলা খেয়েছে"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "88122-7",
+        "display": "Food insecurity screen"
+      }
+    },
+    "pregnant_or_lactating_present": {
+      "type": "boolean",
+      "x-zh-labels": {
+        "en": "Pregnant or Lactating Woman in Household?",
+        "bn": "পরিবারে গর্ভবতী বা স্তন্যদানকারী মা আছেন কি?"
+      }
+    },
+    "anc_clinic_referral_issued": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": {
+        "en": "Electronic ANC/PNC Clinic Referral Issued?",
+        "bn": "ক্লিনিকে ANC/PNC রেফারেল পাঠানো হয়েছে কি?"
+      }
+    },
+    "unvaccinated_children_present": {
+      "type": "boolean",
+      "x-zh-labels": {
+        "en": "Children Under 5 Missing Routine EPI Vaccines?",
+        "bn": "৫ বছরের কম বয়সী শিশুদের টিকা বাকি আছে কি?"
+      }
+    },
+    "acute_watery_diarrhea_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 20,
+      "default": 0,
+      "x-zh-labels": {
+        "en": "Suspected Acute Watery Diarrhea Cases (Past 48h)",
+        "bn": "গত ৪৮ ঘণ্টায় ডায়রিয়া আক্রান্ত সদস্য সংখ্যা"
+      },
+      "x-zh-terminology": {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "A09",
+        "display": "Acute watery diarrhea"
+      }
+    },
+    "gps_latitude": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90,
+      "x-zh-labels": {
+        "en": "GPS Latitude",
+        "bn": "জিপিএস অক্ষাংশ"
+      }
+    },
+    "gps_longitude": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180,
+      "x-zh-labels": {
+        "en": "GPS Longitude",
+        "bn": "জিপিএস দ্রাঘিমাংশ"
+      }
+    },
+    "vulnerability_score": {
+      "type": "integer",
+      "readOnly": true,
+      "minimum": 0,
+      "maximum": 20,
+      "x-zh-labels": {
+        "en": "Computed Household Vulnerability Score (0–20)",
+        "bn": "পরিবারের ঝুঁকির স্কোর (০–২০)"
+      }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "emergency_shelter_kit_needed",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "shelter_damage_severity",
+        "operator": "IN",
+        "value": ["MAJOR_DAMAGE", "DESTROYED"]
+      }
+    },
+    {
+      "targetField": "anc_clinic_referral_issued",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "pregnant_or_lactating_present",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ],
+  "x-zh-calculations": [
+    {
+      "targetField": "vulnerability_score",
+      "formula": "(head_of_household_gender == 'CHILD_HEADED' ? 4 : (head_of_household_gender == 'FEMALE' || head_of_household_gender == 'ELDERLY_60_PLUS' ? 2 : 0)) + (shelter_damage_severity == 'DESTROYED' ? 4 : (shelter_damage_severity == 'MAJOR_DAMAGE' ? 2 : 0)) + (primary_water_source == 'SURFACE_UNPROTECTED' ? 3 : 0) + (food_consumption_meals_yesterday <= 1 ? 3 : 0) + (pregnant_or_lactating_present ? 2 : 0) + (unvaccinated_children_present ? 2 : 0) + (acute_watery_diarrhea_cases > 0 ? 2 : 0)",
+      "dependsOn": [
+        "head_of_household_gender",
+        "shelter_damage_severity",
+        "primary_water_source",
+        "food_consumption_meals_yesterday",
+        "pregnant_or_lactating_present",
+        "unvaccinated_children_present",
+        "acute_watery_diarrhea_cases"
+      ]
+    }
+  ]
+}

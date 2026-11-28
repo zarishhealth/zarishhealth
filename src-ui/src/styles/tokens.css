@@ -1,0 +1,186 @@
+/* Zarish Health Design System — High-Contrast Field & Low-Spec Monitor Tokens */
+
+:root {
+  /* Typography */
+  --font-sans: 'Plus Jakarta Sans', 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* 60% Neutral Sunlight Canvas */
+  --bg-canvas: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f1f5f9;
+  --bg-surface-hover: #e2e8f0;
+
+  /* 30% Structural Borders & High-Contrast Typography (WCAG AAA >= 7:1 primary) */
+  --text-primary: #090e1a;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #cbd5e1;
+  --border-strong: #64748b;
+  --border-focus: #0f766e;
+
+  /* 10% Clinical Teal Accent Budget */
+  --accent-primary: #0f766e;
+  --accent-primary-hover: #115e59;
+  --accent-primary-active: #134e4a;
+  --accent-surface: #f0fdfa;
+  --accent-border: #5eead4;
+
+  /* Semantic State Colors (Always Paired With Text Labels & Icons) */
+  --status-ok-fg: #14532d;
+  --status-ok-bg: #f0fdf4;
+  --status-ok-border: #86efac;
+
+  --status-warn-fg: #78350f;
+  --status-warn-bg: #fffbeb;
+  --status-warn-border: #fcd34d;
+
+  --status-crit-fg: #7f1d1d;
+  --status-crit-bg: #fef2f2;
+  --status-crit-border: #fca5a5;
+
+  --status-info-fg: #1e3a8a;
+  --status-info-bg: #eff6ff;
+  --status-info-border: #93c5fd;
+
+  /* SATS / ETAT Triage Acuity Tokens */
+  --triage-red-fg: #ffffff;
+  --triage-red-bg: #b91c1c;
+  --triage-yellow-fg: #451a03;
+  --triage-yellow-bg: #f59e0b;
+  --triage-green-fg: #ffffff;
+  --triage-green-bg: #15803d;
+
+  /* Spacing & Geometry */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Field Tablet Ergonomics */
+  --touch-target: 44px;
+  --header-height: 56px;
+  --sidebar-width: 268px;
+
+  /* Single-Elevation Depth */
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-popover: 0 8px 20px rgba(15, 23, 42, 0.14);
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 140ms;
+}
+
+/* High-Contrast Daylight / Direct Sunlight Mode */
+:root[data-theme='sunlight'] {
+  --bg-canvas: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f1f5f9;
+  --text-primary: #000000;
+  --text-secondary: #0f172a;
+  --text-muted: #334155;
+  --border-subtle: #475569;
+  --border-strong: #0f172a;
+  --accent-primary: #0d5c55;
+  --accent-primary-hover: #083d38;
+}
+
+/* Night Shift Low-Glare Mode */
+:root[data-theme='night'] {
+  --bg-canvas: #0b1120;
+  --bg-surface: #0f172a;
+  --bg-surface-alt: #1e293b;
+  --bg-surface-hover: #334155;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-inverse: #090e1a;
+
+  --border-subtle: #334155;
+  --border-strong: #64748b;
+  --border-focus: #2dd4bf;
+
+  --accent-primary: #14b8a6;
+  --accent-primary-hover: #2dd4bf;
+  --accent-primary-active: #0d9488;
+  --accent-surface: #134e4a;
+  --accent-border: #0f766e;
+
+  --status-ok-fg: #bbf7d0;
+  --status-ok-bg: #052e16;
+  --status-ok-border: #166534;
+
+  --status-warn-fg: #fde68a;
+  --status-warn-bg: #451a03;
+  --status-warn-border: #92400e;
+
+  --status-crit-fg: #fecaca;
+  --status-crit-bg: #450a0a;
+  --status-crit-border: #991b1b;
+
+  --status-info-fg: #bfdbfe;
+  --status-info-bg: #172554;
+  --status-info-border: #1e40af;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.zh-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.zh-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

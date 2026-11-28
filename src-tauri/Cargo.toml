@@ -1,0 +1,64 @@
+[package]
+name = "zarishhealth"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Sovereign Local-First EHR, Humanitarian ERP & NGO Field Platform"
+authors = ["Zarish Health Contributors"]
+license = "MIT"
+repository = "https://github.com/zarishhealth/zarishhealth"
+
+[lib]
+name = "zarishhealth_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+# Native Desktop & Mobile Shell (Tauri v2)
+tauri = { version = "2.0", features = ["protocol-asset"] }
+rust-embed = { version = "8.5", features = ["compression"] }
+mime_guess = "2.0"
+
+# Async Runtime & Embedded Loopback Web Server
+tokio = { version = "1.40", features = ["full"] }
+axum = { version = "0.7", features = ["macros"] }
+tower-http = { version = "0.6", features = ["cors", "trace"] }
+
+# Serialization & HL7 FHIR R5 JSON Processing
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# Authoritative Local SQLite Persistence (WAL Mode)
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "sqlite", "chrono", "uuid", "migrate"] }
+
+# Background Sync, HTTP Transport & Zero-Knowledge Cryptography
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+aes-gcm = "0.10"
+sha2 = "0.10"
+argon2 = "0.5"
+rand = "0.8"
+flate2 = "1.0"
+base64 = "0.22"
+
+# Native OS Credential Vault Integration
+keyring = { version = "3.2", features = ["apple-native", "windows-native", "sync-secret-service"] }
+
+# Canonical Identifiers, Time, Error Handling & Observability
+uuid = { version = "1.10", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "1.0"
+anyhow = "1.0"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri = { version = "2.0", features = ["tray-icon", "protocol-asset"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/vitals-capture.json",
+  "title": "Point-of-Care Vitals & Anthropometry",
+  "x-zh-form": {
+    "formId": "zh-form-vitals-capture",
+    "version": "2.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Observation",
+    "targetMfe": "zh-mfe-widget-vitals",
+    "labels": {
+      "en": "Vital Signs & Anthropometry",
+      "bn": "ভাইটাল সাইন ও শারীরিক পরিমাপ"
+    }
+  },
+  "type": "object",
+  "required": [
+    "body_temperature_c",
+    "heart_rate_bpm",
+    "respiratory_rate_rpm",
+    "spo2_percent",
+    "weight_kg"
+  ],
+  "properties": {
+    "body_temperature_c": {
+      "type": "number",
+      "minimum": 30.0,
+      "maximum": 44.0,
+      "x-zh-unit": "Cel",
+      "x-zh-alertThresholds": { "low": 35.5, "high": 38.0, "criticalHigh": 40.0 },
+      "x-zh-labels": {
+        "en": "Body Temperature (°C)",
+        "bn": "শরীরের তাপমাত্রা (°C)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "8310-5",
+        "display": "Body temperature"
+      }
+    },
+    "heart_rate_bpm": {
+      "type": "integer",
+      "minimum": 25,
+      "maximum": 260,
+      "x-zh-unit": "/min",
+      "x-zh-alertThresholds": { "low": 50, "high": 110, "criticalHigh": 140 },
+      "x-zh-labels": {
+        "en": "Heart Rate / Pulse (bpm)",
+        "bn": "হৃৎস্পন্দন / নাড়ির গতি (bpm)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "8867-4",
+        "display": "Heart rate"
+      }
+    },
+    "respiratory_rate_rpm": {
+      "type": "integer",
+      "minimum": 6,
+      "maximum": 90,
+      "x-zh-unit": "/min",
+      "x-zh-alertThresholds": { "low": 10, "high": 24, "criticalHigh": 40 },
+      "x-zh-labels": {
+        "en": "Respiratory Rate (breaths/min)",
+        "bn": "শ্বাস-প্রশ্বাসের হার (প্রতি মিনিটে)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "9279-1",
+        "display": "Respiratory rate"
+      }
+    },
+    "spo2_percent": {
+      "type": "integer",
+      "minimum": 40,
+      "maximum": 100,
+      "x-zh-unit": "%",
+      "x-zh-alertThresholds": { "criticalLow": 90, "low": 94 },
+      "x-zh-labels": {
+        "en": "Oxygen Saturation SpO2 (%)",
+        "bn": "রক্তে অক্সিজেনের মাত্রা SpO2 (%)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "2708-6",
+        "display": "Oxygen saturation in Arterial blood"
+      }
+    },
+    "systolic_bp_mmhg": {
+      "type": "integer",
+      "minimum": 40,
+      "maximum": 280,
+      "x-zh-unit": "mm[Hg]",
+      "x-zh-alertThresholds": { "criticalLow": 85, "high": 140, "criticalHigh": 180 },
+      "x-zh-labels": {
+        "en": "Systolic Blood Pressure (mmHg)",
+        "bn": "সিস্টোলিক রক্তচাপ (mmHg)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "8480-6",
+        "display": "Systolic blood pressure"
+      }
+    },
+    "diastolic_bp_mmhg": {
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 180,
+      "x-zh-unit": "mm[Hg]",
+      "x-zh-alertThresholds": { "criticalLow": 50, "high": 90, "criticalHigh": 120 },
+      "x-zh-labels": {
+        "en": "Diastolic Blood Pressure (mmHg)",
+        "bn": "ডায়াস্টোলিক রক্তচাপ (mmHg)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "8462-4",
+        "display": "Diastolic blood pressure"
+      }
+    },
+    "weight_kg": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 250.0,
+      "x-zh-unit": "kg",
+      "x-zh-labels": {
+        "en": "Body Weight (kg)",
+        "bn": "ওজন (কেজি)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "29463-7",
+        "display": "Body weight"
+      }
+    },
+    "height_cm": {
+      "type": "number",
+      "minimum": 35.0,
+      "maximum": 230.0,
+      "x-zh-unit": "cm",
+      "x-zh-labels": {
+        "en": "Height / Length (cm)",
+        "bn": "উচ্চতা / দৈর্ঘ্য (সেমি)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "8302-2",
+        "display": "Body height"
+      }
+    },
+    "bmi_calculated": {
+      "type": "number",
+      "readOnly": true,
+      "x-zh-unit": "kg/m2",
+      "x-zh-labels": {
+        "en": "Body Mass Index (BMI — Auto-Calculated)",
+        "bn": "বিএমআই (স্বয়ংক্রিয় গণনা)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "39156-5",
+        "display": "Body mass index (BMI) [Ratio]"
+      }
+    },
+    "muac_mm": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 350,
+      "x-zh-unit": "mm",
+      "x-zh-alertThresholds": { "criticalLow": 115, "low": 125 },
+      "x-zh-labels": {
+        "en": "Mid-Upper Arm Circumference — MUAC (mm)",
+        "bn": "বাহুর মধ্যভাগের পরিমাপ — MUAC (মিমি)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "56072-2",
+        "display": "Circumference Mid upper arm"
+      }
+    },
+    "random_blood_glucose_mmol": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 40.0,
+      "x-zh-unit": "mmol/L",
+      "x-zh-alertThresholds": { "criticalLow": 3.0, "high": 11.1 },
+      "x-zh-labels": {
+        "en": "Random Blood Glucose (mmol/L)",
+        "bn": "রক্তের শর্করা (mmol/L)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "15074-8",
+        "display": "Glucose [Moles/volume] in Blood"
+      }
+    },
+    "oxygen_therapy_initiated": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": {
+        "en": "Supplemental Oxygen Initiated (SpO2 < 90%)?",
+        "bn": "অক্সিজেন থেরাপি শুরু করা হয়েছে কি? (SpO2 < ৯০%)"
+      }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "systolic_bp_mmhg",
+      "action": "SHOW",
+      "condition": {
+        "context": "patient.ageYears",
+        "operator": "GTE",
+        "value": 3
+      }
+    },
+    {
+      "targetField": "diastolic_bp_mmhg",
+      "action": "SHOW",
+      "condition": {
+        "context": "patient.ageYears",
+        "operator": "GTE",
+        "value": 3
+      }
+    },
+    {
+      "targetField": "muac_mm",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "context": "patient.ageMonths",
+        "operator": "BETWEEN",
+        "value": [6, 59]
+      }
+    },
+    {
+      "targetField": "oxygen_therapy_initiated",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "spo2_percent",
+        "operator": "LT",
+        "value": 90
+      }
+    }
+  ],
+  "x-zh-calculations": [
+    {
+      "targetField": "bmi_calculated",
+      "formula": "round(weight_kg / ((height_cm / 100) * (height_cm / 100)), 1)",
+      "dependsOn": ["weight_kg", "height_cm"]
+    }
+  ]
+}

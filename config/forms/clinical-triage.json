@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/clinical-triage.json",
+  "title": "Emergency & Outpatient Clinical Triage",
+  "x-zh-form": {
+    "formId": "zh-form-clinical-triage",
+    "version": "2.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Encounter",
+    "targetMfe": "zh-mfe-queue-board",
+    "labels": {
+      "en": "Emergency & Outpatient Clinical Triage",
+      "bn": "জরুরি ও বহির্বিভাগ ক্লিনিক্যাল ট্রায়াজ"
+    }
+  },
+  "type": "object",
+  "required": [
+    "triage_acuity",
+    "chief_complaint_icd10",
+    "chief_complaint_text",
+    "airway_breathing_status",
+    "circulation_shock_signs",
+    "consciousness_avpu"
+  ],
+  "properties": {
+    "triage_acuity": {
+      "type": "string",
+      "enum": ["RED", "YELLOW", "GREEN"],
+      "x-zh-labels": {
+        "en": "Triage Acuity Category (SATS / ETAT)",
+        "bn": "ট্রায়াজ জরুরিতার স্তর"
+      },
+      "x-zh-options": {
+        "RED": { "en": "RED — Immediate Resuscitation (< 5 min)", "bn": "লাল — তাৎক্ষণিক জরুরি চিকিৎসা" },
+        "YELLOW": { "en": "YELLOW — Urgent Priority (< 30 min)", "bn": "হলুদ — জরুরি অগ্রাধিকার" },
+        "GREEN": { "en": "GREEN — Standard Non-Urgent Queue", "bn": "সবুজ — সাধারণ বহির্বিভাগ সারি" }
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "11283-9",
+        "display": "Acuity assessment"
+      }
+    },
+    "chief_complaint_icd10": {
+      "type": "string",
+      "enum": ["R50.9", "A09", "J06.9", "J18.9", "B54", "O80", "E43", "T14.90", "I10", "E11.9"],
+      "x-zh-labels": {
+        "en": "Primary Presenting Complaint (ICD-10)",
+        "bn": "প্রধান শারীরিক সমস্যা (ICD-10)"
+      },
+      "x-zh-options": {
+        "R50.9": { "en": "R50.9 — Fever, unspecified", "bn": "R50.9 — অনির্দিষ্ট জ্বর" },
+        "A09": { "en": "A09 — Acute watery diarrhea / gastroenteritis", "bn": "A09 — তীব্র ডায়রিয়া / গ্যাস্ট্রোএন্টেরাইটিস" },
+        "J06.9": { "en": "J06.9 — Acute upper respiratory infection", "bn": "J06.9 — তীব্র শ্বাসনালীর সংক্রমণ" },
+        "J18.9": { "en": "J18.9 — Suspected pneumonia", "bn": "J18.9 — সন্দেহভাজন নিউমোনিয়া" },
+        "B54": { "en": "B54 — Suspected malaria", "bn": "B54 — সন্দেহভাজন ম্যালেরিয়া" },
+        "O80": { "en": "O80 — Obstetric / pregnancy-related visit", "bn": "O80 — গর্ভকালীন ও প্রসূতি সেবা" },
+        "E43": { "en": "E43 — Severe acute malnutrition (SAM)", "bn": "E43 — তীব্র অপুষ্টি" },
+        "T14.90": { "en": "T14.90 — Trauma or acute injury", "bn": "T14.90 — আঘাত বা ট্রমা" },
+        "I10": { "en": "I10 — Essential hypertension follow-up", "bn": "I10 — উচ্চ রক্তচাপ ফলোআপ" },
+        "E11.9": { "en": "E11.9 — Type 2 diabetes follow-up", "bn": "E11.9 — ডায়াবেটিস ফলোআপ" }
+      },
+      "x-zh-terminology": {
+        "system": "http://hl7.org/fhir/sid/icd-10",
+        "code": "dynamic",
+        "display": "Primary presenting ICD-10 complaint"
+      }
+    },
+    "chief_complaint_text": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 500,
+      "x-zh-labels": {
+        "en": "Clinical Triage Notes / Duration of Symptoms",
+        "bn": "লক্ষণ ও রোগের সময়কাল সংক্রান্ত নোট"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "10154-3",
+        "display": "Chief complaint Narrative - Reported"
+      }
+    },
+    "airway_breathing_status": {
+      "type": "string",
+      "enum": ["PATENT_NORMAL", "STRIDOR_OBSTRUCTED", "SEVERE_RESPIRATORY_DISTRESS", "CYANOSIS_HYPOXIA"],
+      "x-zh-labels": {
+        "en": "Airway & Breathing Assessment",
+        "bn": "শ্বাসনালী ও শ্বাস-প্রশ্বাস পরীক্ষা"
+      },
+      "x-zh-options": {
+        "PATENT_NORMAL": { "en": "Patent airway, normal effort", "bn": "স্বাভাবিক শ্বাস-প্রশ্বাস" },
+        "STRIDOR_OBSTRUCTED": { "en": "Stridor / airway obstruction", "bn": "শ্বাসনালীতে বাধা বা স্ট্রাইডর" },
+        "SEVERE_RESPIRATORY_DISTRESS": { "en": "Severe chest indrawing / distress", "bn": "তীব্র শ্বাসকষ্ট" },
+        "CYANOSIS_HYPOXIA": { "en": "Central cyanosis / severe hypoxia", "bn": "সায়ানোসিস / অক্সিজেন স্বল্পতা" }
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "11286-2",
+        "display": "Airway status"
+      }
+    },
+    "circulation_shock_signs": {
+      "type": "boolean",
+      "x-zh-labels": {
+        "en": "Signs of Circulatory Shock (Cold hands, CRT > 3s, weak pulse)?",
+        "bn": "সার্কুলেটরি শকের লক্ষণ আছে কি? (হাত-পা ঠান্ডা, দুর্বল নাড়ি)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "44963-7",
+        "display": "Capillary refill time"
+      }
+    },
+    "consciousness_avpu": {
+      "type": "string",
+      "enum": ["ALERT", "VOICE", "PAIN", "UNRESPONSIVE"],
+      "x-zh-labels": {
+        "en": "Level of Consciousness (AVPU Scale)",
+        "bn": "চেতনার স্তর (AVPU স্কেল)"
+      },
+      "x-zh-options": {
+        "ALERT": { "en": "A — Alert", "bn": "সজাগ (Alert)" },
+        "VOICE": { "en": "V — Responds to Voice", "bn": "ডাকে সাড়া দেয় (Voice)" },
+        "PAIN": { "en": "P — Responds to Pain", "bn": "ব্যথায় সাড়া দেয় (Pain)" },
+        "UNRESPONSIVE": { "en": "U — Unresponsive", "bn": "অচেতন (Unresponsive)" }
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "77276-4",
+        "display": "AVPU neurologic status"
+      }
+    },
+    "isolation_precaution_required": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": {
+        "en": "Suspected Outbreak Pathogen — Isolation Required? (AWD / Measles / VHF)",
+        "bn": "সংক্রামক রোগের সন্দেহ — আইসোলেশন প্রয়োজন কি?"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "75617-1",
+        "display": "Isolation status"
+      }
+    },
+    "isolation_protocol": {
+      "type": "string",
+      "enum": ["CHOLERA_ORP_WARD", "AIRBORNE_MEASLES_TB", "CONTACT_SKIN_SCABIES", "HIGH_CONSEQUENCE_ISOLATION"],
+      "x-zh-labels": {
+        "en": "Assigned Isolation Bay Protocol",
+        "bn": "নির্ধারিত আইসোলেশন প্রোটোকল"
+      },
+      "x-zh-options": {
+        "CHOLERA_ORP_WARD": { "en": "Acute Watery Diarrhea / Cholera Oral Rehydration Corner", "bn": "ডায়রিয়া ও ওরস্যালাইন কর্নার" },
+        "AIRBORNE_MEASLES_TB": { "en": "Airborne Isolation (Measles / Active TB)", "bn": "বায়ুবাহিত আইসোলেশন (হাম / যক্ষ্মা)" },
+        "CONTACT_SKIN_SCABIES": { "en": "Contact Isolation", "bn": "স্পর্শজনিত আইসোলেশন" },
+        "HIGH_CONSEQUENCE_ISOLATION": { "en": "High-Consequence VHF Barrier Unit", "bn": "উচ্চ-ঝুঁকিপূর্ণ ব্যারিয়ার ইউনিট" }
+      }
+    },
+    "pregnancy_danger_signs": {
+      "type": "boolean",
+      "x-zh-labels": {
+        "en": "Obstetric Danger Signs (Bleeding, Severe Headache, Convulsions)?",
+        "bn": "গর্ভকালীন বিপদ চিহ্ন আছে কি? (রক্তপাত, তীব্র মাথাব্যথা, খিঁচুনি)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "82810-3",
+        "display": "Pregnancy status"
+      }
+    },
+    "pediatric_sam_edema": {
+      "type": "boolean",
+      "x-zh-labels": {
+        "en": "Bilateral Pitting Edema (Under-5 Malnutrition Screen)?",
+        "bn": "পায়ে পানি আসা / ইডিমা (৫ বছরের কম শিশুদের অপুষ্টি পরীক্ষা)"
+      },
+      "x-zh-terminology": {
+        "system": "http://loinc.org",
+        "code": "44966-0",
+        "display": "Edema [Presence]"
+      }
+    },
+    "immediate_stabilization_action": {
+      "type": "string",
+      "maxLength": 400,
+      "x-zh-labels": {
+        "en": "Immediate Stabilization / Resuscitation Action Taken",
+        "bn": "তাৎক্ষণিক প্রাথমিক চিকিৎসা ও স্থিতিশীলকরণ পদক্ষেপ"
+      }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "isolation_protocol",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "isolation_precaution_required",
+        "operator": "EQ",
+        "value": true
+      }
+    },
+    {
+      "targetField": "pregnancy_danger_signs",
+      "action": "SHOW",
+      "condition": {
+        "all": [
+          { "context": "patient.gender", "operator": "EQ", "value": "female" },
+          { "context": "patient.ageYears", "operator": "GTE", "value": 12 },
+          { "context": "patient.ageYears", "operator": "LTE", "value": 55 }
+        ]
+      }
+    },
+    {
+      "targetField": "pediatric_sam_edema",
+      "action": "SHOW",
+      "condition": {
+        "context": "patient.ageMonths",
+        "operator": "LTE",
+        "value": 59
+      }
+    },
+    {
+      "targetField": "immediate_stabilization_action",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "triage_acuity",
+        "operator": "EQ",
+        "value": "RED"
+      }
+    }
+  ]
+}

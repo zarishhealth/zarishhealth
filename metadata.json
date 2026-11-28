@@ -1,0 +1,6 @@
+{
+  "name": "Zarish Health",
+  "description": "Sovereign, local-first Digital Public Infrastructure uniting Electronic Health Records (HL7 FHIR R5), Humanitarian ERP, and NGO Field Operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

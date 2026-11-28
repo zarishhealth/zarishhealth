@@ -1,0 +1,269 @@
+/* Zarish Health App Shell Layout Architecture */
+
+.zh-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-rows: var(--header-height) auto minmax(0, 1fr);
+  grid-template-areas:
+    'header header'
+    'context context'
+    'sidebar main';
+  min-height: 100vh;
+}
+
+/* Zone-Separated Top Bar Contract */
+.zh-topbar {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.zh-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.zh-brand-wordmark {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.zh-topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.zh-topbar-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.zh-topbar-link {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--duration-fast) var(--ease-settle),
+    border-color var(--duration-fast) var(--ease-settle);
+}
+
+.zh-topbar-link:hover,
+.zh-topbar-link[aria-current='page'] {
+  color: var(--accent-primary);
+  border-bottom-color: var(--accent-primary);
+}
+
+.zh-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* 5-Tier Organizational Context Switcher Bar */
+.zh-context-bar {
+  grid-area: context;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--bg-surface-alt);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.zh-hierarchy-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.zh-tier-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.zh-tier-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.zh-tier-sep {
+  color: var(--text-muted);
+  font-weight: 600;
+  user-select: none;
+}
+
+.zh-context-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Sidebar Navigation */
+.zh-sidebar {
+  grid-area: sidebar;
+  background-color: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-4) var(--space-3);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.zh-nav-group-title {
+  margin: 0 0 var(--space-2) var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.zh-nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zh-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-settle),
+    color var(--duration-fast) var(--ease-settle);
+}
+
+.zh-nav-item:hover {
+  background-color: var(--bg-surface-alt);
+  color: var(--text-primary);
+}
+
+.zh-nav-item[aria-current='page'] {
+  background-color: var(--accent-surface);
+  border-color: var(--accent-border);
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+.zh-nav-item-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Workspace Viewport */
+.zh-workspace {
+  grid-area: main;
+  padding: var(--space-6);
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+.zh-workspace-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.zh-mobile-menu-btn {
+  display: none;
+}
+
+.zh-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .zh-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'header'
+      'context'
+      'main';
+  }
+
+  .zh-mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .zh-topbar-nav {
+    display: none;
+  }
+
+  .zh-sidebar {
+    position: fixed;
+    top: var(--header-height);
+    bottom: 0;
+    left: 0;
+    width: min(300px, 86vw);
+    z-index: 50;
+    transform: translateX(-105%);
+    transition: transform var(--duration-fast) var(--ease-settle);
+    box-shadow: var(--shadow-popover);
+  }
+
+  .zh-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .zh-sidebar-backdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 45;
+    background-color: rgba(9, 14, 26, 0.48);
+  }
+
+  .zh-workspace {
+    padding: var(--space-4);
+  }
+}

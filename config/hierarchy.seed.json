@@ -1,0 +1,199 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/hierarchy-seed-v2.json",
+  "version": "0.2.0",
+  "organization": {
+    "uid": "ZH-GL-ORG-000001",
+    "code": "ZHG",
+    "name": "Zarish Health Global",
+    "legalType": "NON_PROFIT_DPI_CONSORTIUM",
+    "headquartersCountry": "CH",
+    "defaultLocale": "en",
+    "status": "ACTIVE"
+  },
+  "countryMissions": [
+    {
+      "uid": "ZH-BD-CTRY-000001",
+      "organizationUid": "ZH-GL-ORG-000001",
+      "isoCountryCode": "BD",
+      "name": "Bangladesh Country Mission",
+      "currency": "BDT",
+      "timezone": "Asia/Dhaka",
+      "supportedLocales": ["en", "bn"],
+      "fhirHubEndpoint": "https://fhir-bd.zarishhealth.org/fhir/r5",
+      "status": "ACTIVE",
+      "projectOffices": [
+        {
+          "uid": "ZH-BD-PROJ-000011",
+          "countryUid": "ZH-BD-CTRY-000001",
+          "name": "Cox's Bazar Emergency Health & Nutrition Response",
+          "grantCode": "GRANT-ECHO-BD-2026",
+          "startDate": "2026-01-01",
+          "endDate": "2027-12-31",
+          "status": "ACTIVE",
+          "departments": [
+            {
+              "uid": "ZH-BD-DEPT-000021",
+              "projectUid": "ZH-BD-PROJ-000011",
+              "code": "HEALTH",
+              "name": "Primary Health & Emergency Clinical Services",
+              "sites": [
+                {
+                  "uid": "ZH-BD-SITE-000104",
+                  "departmentUid": "ZH-BD-DEPT-000021",
+                  "name": "Ukhiya Camp 4 Field Clinic",
+                  "siteType": "CLINIC",
+                  "offlineSyncScope": true,
+                  "latitude": 21.2014,
+                  "longitude": 92.1563,
+                  "status": "ACTIVE"
+                },
+                {
+                  "uid": "ZH-BD-SITE-000107",
+                  "departmentUid": "ZH-BD-DEPT-000021",
+                  "name": "Kutupalong Maternal & Neonatal Health Post",
+                  "siteType": "HEALTH_POST",
+                  "offlineSyncScope": true,
+                  "latitude": 21.2128,
+                  "longitude": 92.1631,
+                  "status": "ACTIVE"
+                }
+              ]
+            },
+            {
+              "uid": "ZH-BD-DEPT-000022",
+              "projectUid": "ZH-BD-PROJ-000011",
+              "code": "LOGISTICS",
+              "name": "Medical Supply Chain & Cold Chain Logistics",
+              "sites": [
+                {
+                  "uid": "ZH-BD-SITE-000105",
+                  "departmentUid": "ZH-BD-DEPT-000022",
+                  "name": "Teknaf Central Medical Warehouse",
+                  "siteType": "WAREHOUSE",
+                  "offlineSyncScope": true,
+                  "latitude": 20.8641,
+                  "longitude": 92.2977,
+                  "status": "ACTIVE"
+                }
+              ]
+            },
+            {
+              "uid": "ZH-BD-DEPT-000023",
+              "projectUid": "ZH-BD-PROJ-000011",
+              "code": "FINANCE",
+              "name": "Grant Accounting & Field Finance",
+              "sites": [
+                {
+                  "uid": "ZH-BD-SITE-000108",
+                  "departmentUid": "ZH-BD-DEPT-000023",
+                  "name": "Cox's Bazar Project Finance Hub",
+                  "siteType": "PROJECT_OFFICE",
+                  "offlineSyncScope": true,
+                  "latitude": 21.4272,
+                  "longitude": 92.0058,
+                  "status": "ACTIVE"
+                }
+              ]
+            },
+            {
+              "uid": "ZH-BD-DEPT-000024",
+              "projectUid": "ZH-BD-PROJ-000011",
+              "code": "HR",
+              "name": "Field Human Resources & Roster Operations",
+              "sites": []
+            },
+            {
+              "uid": "ZH-BD-DEPT-000025",
+              "projectUid": "ZH-BD-PROJ-000011",
+              "code": "MEAL",
+              "name": "Community Outreach, Surveillance & MEAL",
+              "sites": [
+                {
+                  "uid": "ZH-BD-SITE-000106",
+                  "departmentUid": "ZH-BD-DEPT-000025",
+                  "name": "Camp 4E Mobile Outreach Unit",
+                  "siteType": "OUTREACH_UNIT",
+                  "offlineSyncScope": true,
+                  "latitude": 21.1982,
+                  "longitude": 92.1509,
+                  "status": "ACTIVE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "uid": "ZH-BD-PROJ-000012",
+          "countryUid": "ZH-BD-CTRY-000001",
+          "name": "Sylhet Flood-Resilient Primary Care Project",
+          "grantCode": "GRANT-FCDO-BD-2026",
+          "startDate": "2026-03-01",
+          "endDate": "2028-02-28",
+          "status": "ACTIVE",
+          "departments": [
+            {
+              "uid": "ZH-BD-DEPT-000031",
+              "projectUid": "ZH-BD-PROJ-000012",
+              "code": "HEALTH",
+              "name": "Haor Boat Clinic Operations",
+              "sites": [
+                {
+                  "uid": "ZH-BD-SITE-000112",
+                  "departmentUid": "ZH-BD-DEPT-000031",
+                  "name": "Sunamganj Floating Health Post 01",
+                  "siteType": "HEALTH_POST",
+                  "offlineSyncScope": true,
+                  "latitude": 25.0658,
+                  "longitude": 91.395,
+                  "status": "ACTIVE"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "uid": "ZH-KE-CTRY-000002",
+      "organizationUid": "ZH-GL-ORG-000001",
+      "isoCountryCode": "KE",
+      "name": "Kenya Country Mission",
+      "currency": "KES",
+      "timezone": "Africa/Nairobi",
+      "supportedLocales": ["en"],
+      "fhirHubEndpoint": "https://fhir-ke.zarishhealth.org/fhir/r5",
+      "status": "ACTIVE",
+      "projectOffices": [
+        {
+          "uid": "ZH-KE-PROJ-000021",
+          "countryUid": "ZH-KE-CTRY-000002",
+          "name": "Kakuma Integrated Refugee Health Program",
+          "grantCode": "GRANT-BHA-KE-2026",
+          "startDate": "2026-01-15",
+          "endDate": "2027-12-31",
+          "status": "ACTIVE",
+          "departments": [
+            {
+              "uid": "ZH-KE-DEPT-000041",
+              "projectUid": "ZH-KE-PROJ-000021",
+              "code": "HEALTH",
+              "name": "Clinical & Maternity Services",
+              "sites": [
+                {
+                  "uid": "ZH-KE-SITE-000201",
+                  "departmentUid": "ZH-KE-DEPT-000041",
+                  "name": "Kakuma Zone 3 Health Center",
+                  "siteType": "CLINIC",
+                  "offlineSyncScope": true,
+                  "latitude": 3.7131,
+                  "longitude": 34.8617,
+                  "status": "ACTIVE"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
