@@ -37,7 +37,7 @@ libsqlite3-sys = { version = "0.30", features = ["bundled-sqlcipher-vendored-ope
 # Background Sync, HTTP Transport & Zero-Knowledge Cryptography
 reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
 aes-gcm = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 argon2 = "0.5"
 rand = "0.8"
 flate2 = "1.0"
