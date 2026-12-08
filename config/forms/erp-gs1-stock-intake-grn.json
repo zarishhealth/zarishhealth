@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-gs1-stock-intake-grn.json",
+  "title": "GS1 Medical Stock Intake & Goods Received Note (GRN)",
+  "x-zh-form": {
+    "formId": "zh-form-erp-gs1-stock-intake-grn",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-inventory",
+    "labels": {
+      "en": "GS1 Medical Stock Intake & GRN",
+      "bn": "GS1 মেডিকেল স্টক গ্রহণ ও জিআরএন (GRN)"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "gs1", "labels": { "en": "GS1 DataMatrix Scan & Batch Metadata", "bn": "GS1 বারকোড স্ক্যান ও ব্যাচ তথ্য" } },
+    { "id": "valuation", "labels": { "en": "Quantity, Storage Zone & Valuation", "bn": "পরিমাণ, সংরক্ষণ জোন ও মূল্যায়ন" } }
+  ],
+  "type": "object",
+  "required": [
+    "item_code",
+    "batch_number",
+    "expiry_date",
+    "quantity_received",
+    "storage_temp_zone",
+    "unit_cost"
+  ],
+  "properties": {
+    "gs1_datamatrix_raw": {
+      "type": "string",
+      "maxLength": 160,
+      "x-zh-section": "gs1",
+      "x-zh-widget": "gs1-barcode",
+      "x-zh-labels": { "en": "Scan / Paste GS1 DataMatrix (01) GTIN (17) Expiry (10) Lot", "bn": "GS1 বারকোড স্ক্যান করুন" }
+    },
+    "gtin_14": {
+      "type": "string",
+      "maxLength": 14,
+      "x-zh-section": "gs1",
+      "x-zh-labels": { "en": "GS1 GTIN-14", "bn": "GS1 GTIN-14 নম্বর" }
+    },
+    "item_code": {
+      "type": "string",
+      "enum": ["AMOX-500", "ORS-SACHET", "ZINC-20", "PARA-500", "AZITH-500", "OXY-10IU", "INS-NPH-100", "RUTF-92G", "ACT-AL-20-120"],
+      "x-zh-section": "gs1",
+      "x-zh-labels": { "en": "WHO EML / Essential Medicine Code", "bn": "ওষুধের কোড (WHO EML)" },
+      "x-zh-options": {
+        "AMOX-500": { "en": "AMOX-500 — Amoxicillin 500mg Capsule", "bn": "অ্যামোক্সিসিলিন ৫০০ মিগ্রা" },
+        "ORS-SACHET": { "en": "ORS-SACHET — Oral Rehydration Salts 20.5g", "bn": "খাবার স্যালাইন (ORS)" },
+        "ZINC-20": { "en": "ZINC-20 — Zinc Sulfate 20mg Dispersible", "bn": "জিংক ২০ মিগ্রা" },
+        "PARA-500": { "en": "PARA-500 — Paracetamol 500mg Tablet", "bn": "প্যারাসিটামল ৫০০ মিগ্রা" },
+        "AZITH-500": { "en": "AZITH-500 — Azithromycin 500mg Tablet", "bn": "অ্যাজিথ্রোমাইসিন ৫০০ মিগ্রা" },
+        "OXY-10IU": { "en": "OXY-10IU — Oxytocin 10 IU Ampoule (Cold Chain)", "bn": "অক্সিটোসিন ইনজেকশন (কোল্ড চেইন)" },
+        "INS-NPH-100": { "en": "INS-NPH-100 — Insulin NPH 100 IU/mL (Cold Chain)", "bn": "ইনসুলিন ভায়াল (কোল্ড চেইন)" },
+        "RUTF-92G": { "en": "RUTF-92G — Ready-to-Use Therapeutic Food", "bn": "পুষ্টি পেস্ট (RUTF)" },
+        "ACT-AL-20-120": { "en": "ACT-AL-20-120 — Artemether/Lumefantrine", "bn": "ম্যালেরিয়ার ওষুধ (ACT)" }
+      }
+    },
+    "batch_number": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "x-zh-section": "gs1",
+      "x-zh-labels": { "en": "Manufacturer Batch / Lot Number", "bn": "ব্যাচ / লট নম্বর" }
+    },
+    "expiry_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "gs1",
+      "x-zh-labels": { "en": "Batch Expiry Date (FEFO Key)", "bn": "মেয়াদোত্তীর্ণের তারিখ (FEFO)" }
+    },
+    "quantity_received": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "x-zh-section": "valuation",
+      "x-zh-labels": { "en": "Quantity Received (Dispensing Units)", "bn": "গৃহীত পরিমাণ" }
+    },
+    "storage_temp_zone": {
+      "type": "string",
+      "enum": ["CRT_15_25C", "COLD_2_8C", "FREEZER_MINUS_20C"],
+      "default": "CRT_15_25C",
+      "x-zh-section": "valuation",
+      "x-zh-labels": { "en": "Required Storage Temperature Zone", "bn": "সংরক্ষণ তাপমাত্রা জোন" },
+      "x-zh-options": {
+        "CRT_15_25C": { "en": "Controlled Room Temp (+15°C to +25°C)", "bn": "সাধারণ কক্ষ তাপমাত্রা (+১৫° থেকে +২৫°)" },
+        "COLD_2_8C": { "en": "Cold Chain (+2°C to +8°C ILR)", "bn": "কোল্ড চেইন (+২° থেকে +৮°)" },
+        "FREEZER_MINUS_20C": { "en": "Freezer (-20°C)", "bn": "ফ্রিজার (-২০°)" }
+      }
+    },
+    "unit_cost": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 100000,
+      "x-zh-section": "valuation",
+      "x-zh-labels": { "en": "Unit Cost (BDT / USD)", "bn": "প্রতি একক মূল্য" }
+    },
+    "total_grn_value": {
+      "type": "number",
+      "readOnly": true,
+      "x-zh-section": "valuation",
+      "x-zh-labels": { "en": "Computed Total GRN Value (Auto)", "bn": "মোট মূল্য (স্বয়ংক্রিয়)" }
+    }
+  },
+  "x-zh-calculations": [
+    {
+      "targetField": "total_grn_value",
+      "formula": "round(quantity_received * unit_cost, 2)",
+      "dependsOn": ["quantity_received", "unit_cost"]
+    }
+  ]
+}

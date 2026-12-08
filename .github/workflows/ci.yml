@@ -1,0 +1,107 @@
+name: Zarish Health CI (PR & Main Verification)
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+jobs:
+  frontend-and-config-verify:
+    name: Web Standards UI, Config Packs & Form Schema Verification
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@39370e3970a6d050c480ffad7ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: src-ui/package-lock.json
+
+      - name: Install UI dependencies strictly from lockfile
+        working-directory: src-ui
+        run: npm ci
+
+      - name: TypeScript strict typecheck
+        working-directory: src-ui
+        run: npm run typecheck
+
+      - name: Run Vitest unit, form engine, security & config pack suite
+        working-directory: src-ui
+        run: npm run test
+
+      - name: Build production ESM Micro-Frontend bundles
+        working-directory: src-ui
+        run: npm run build
+
+  rust-core-and-security-verify:
+    name: Rust Core (SQLCipher, Clippy, E2E & Negative Security Tests)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 20 for rust-embed UI assets
+        uses: actions/setup-node@39370e3970a6d050c480ffad7ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: src-ui/package-lock.json
+
+      - name: Build src-ui ESM assets required by rust-embed
+        working-directory: src-ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install Linux Tauri & OpenSSL system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libssl-dev \
+            libdbus-1-dev \
+            pkg-config
+
+      - name: Setup Rust stable toolchain with fmt & clippy
+        uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # master (2025)
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+        with:
+          workspaces: src-tauri
+
+      - name: Check Rust formatting
+        working-directory: src-tauri
+        run: cargo fmt --all -- --check
+
+      - name: Lint Rust core with Clippy (deny warnings)
+        working-directory: src-tauri
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Run Rust unit, E2E, SQLCipher, RBAC & CPI hierarchy tests
+        working-directory: src-tauri
+        run: cargo test --locked

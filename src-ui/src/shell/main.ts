@@ -102,8 +102,18 @@ class ZarishAppShell {
     this.syncSessionUi();
 
     apiClient.subscribeSession(async (nextSession) => {
+      const prevUserUid = this.state.session?.user_uid;
       this.state.session = nextSession;
       this.syncSessionUi();
+
+      if (!nextSession || (prevUserUid && prevUserUid !== nextSession.user_uid)) {
+        try {
+          await wasmEdgeCache.clearPhiCache();
+        } catch {
+          // Ignore worker unavailable during headless unit testing
+        }
+      }
+
       if (nextSession) {
         await this.hydrateLiveHierarchyAndSync();
         this.state.activeContext = resolveContextFromSite(

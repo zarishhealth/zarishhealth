@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-warehouse-transfer-waybill.json",
+  "title": "Inter-Site Stock Transfer & Dispatch Waybill",
+  "x-zh-form": {
+    "formId": "zh-form-erp-warehouse-transfer-waybill",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-warehouse",
+    "labels": {
+      "en": "Inter-Site Stock Transfer & Waybill",
+      "bn": "আন্তঃ-সাইট স্টক স্থানান্তর ও ওয়েবিল"
+    }
+  },
+  "type": "object",
+  "required": [
+    "destination_site_uid",
+    "item_code",
+    "batch_number",
+    "quantity_dispatched",
+    "cold_box_required",
+    "carrier_name"
+  ],
+  "properties": {
+    "destination_site_uid": {
+      "type": "string",
+      "enum": ["ZH-BD-SITE-000104", "ZH-BD-SITE-000106", "ZH-BD-SITE-000107", "ZH-BD-SITE-000109", "ZH-BD-SITE-000110", "ZH-BD-SITE-000112"],
+      "x-zh-labels": { "en": "Destination Camp / Facility Site", "bn": "গন্তব্য ক্যাম্প / স্বাস্থ্য কেন্দ্র" },
+      "x-zh-options": {
+        "ZH-BD-SITE-000104": { "en": "Camp 4 Primary Health Center (ZH-BD-SITE-000104)", "bn": "ক্যাম্প ৪ স্বাস্থ্য কেন্দ্র" },
+        "ZH-BD-SITE-000106": { "en": "Camp 4E Mobile Outreach Unit (ZH-BD-SITE-000106)", "bn": "ক্যাম্প ৪ই মোবাইল ইউনিট" },
+        "ZH-BD-SITE-000107": { "en": "Kutupalong RC Health Post (ZH-BD-SITE-000107)", "bn": "কুতুপালং আরসি হেলথ পোস্ট" },
+        "ZH-BD-SITE-000109": { "en": "Camp 1E Health Facility (ZH-BD-SITE-000109)", "bn": "ক্যাম্প ১ই স্বাস্থ্য কেন্দ্র" },
+        "ZH-BD-SITE-000110": { "en": "Nayapara RC Health Post (ZH-BD-SITE-000110)", "bn": "নয়াপাড়া আরসি হেলথ পোস্ট" },
+        "ZH-BD-SITE-000112": { "en": "Ukhiya Host Health Post (ZH-BD-SITE-000112)", "bn": "উখিয়া হোস্ট হেলথ পোস্ট" }
+      }
+    },
+    "item_code": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 48,
+      "x-zh-labels": { "en": "Item Code", "bn": "আইটেম কোড" }
+    },
+    "batch_number": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "x-zh-labels": { "en": "FEFO Batch / Lot Number", "bn": "ব্যাচ নম্বর" }
+    },
+    "quantity_dispatched": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500000,
+      "x-zh-labels": { "en": "Quantity Dispatched", "bn": "প্রেরিত পরিমাণ" }
+    },
+    "cold_box_required": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Conditioned Ice-Pack Cold Box Required (+2°C to +8°C)?", "bn": "কোল্ড বক্স প্রয়োজন কি?" }
+    },
+    "dispatch_temp_c": {
+      "type": "number",
+      "minimum": -10,
+      "maximum": 35,
+      "x-zh-unit": "Cel",
+      "x-zh-alertThresholds": { "criticalLow": 2.0, "criticalHigh": 8.0 },
+      "x-zh-labels": { "en": "Cold Box Temperature at Dispatch (°C)", "bn": "প্রেরণের সময় কোল্ড বক্সের তাপমাত্রা (°C)" }
+    },
+    "carrier_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "x-zh-labels": { "en": "Driver / Logistics Carrier Name", "bn": "চালক / পরিবহনকারীর নাম" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "dispatch_temp_c",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "cold_box_required",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

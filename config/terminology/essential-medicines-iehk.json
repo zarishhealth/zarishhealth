@@ -1,0 +1,140 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/essential-medicines-iehk-v1.json",
+  "version": "1.0.0",
+  "formularySource": "WHO Essential Medicines List (23rd) & Bangladesh DGDA Essential Drugs",
+  "medicines": [
+    {
+      "itemCode": "AMOX-500",
+      "atcCode": "J01CA04",
+      "gtin14": "08901234560015",
+      "innName": "Amoxicillin 500mg Capsule",
+      "displayBn": "অ্যামোক্সিসিলিন ৫০০ মিগ্রা ক্যাপসুল",
+      "dosageForm": "CAPSULE",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "PENICILLIN",
+      "reorderLevel": 200,
+      "unitOfMeasure": "CAPSULE"
+    },
+    {
+      "itemCode": "ORS-SACHET",
+      "atcCode": "A07CA",
+      "gtin14": "08901234560022",
+      "innName": "Oral Rehydration Salts (Low Osmolarity 20.5g Sachet)",
+      "displayBn": "খাবার স্যালাইন (ওআরএস)",
+      "dosageForm": "SACHET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "NONE",
+      "reorderLevel": 500,
+      "unitOfMeasure": "SACHET"
+    },
+    {
+      "itemCode": "ZINC-20",
+      "atcCode": "A12CB01",
+      "gtin14": "08901234560039",
+      "innName": "Zinc Sulfate 20mg Dispersible Tablet",
+      "displayBn": "জিংক সালফেট ২০ মিগ্রা ট্যাবলেট",
+      "dosageForm": "DISPERSIBLE_TABLET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "NONE",
+      "reorderLevel": 300,
+      "unitOfMeasure": "TABLET"
+    },
+    {
+      "itemCode": "PARA-500",
+      "atcCode": "N02BE01",
+      "gtin14": "08901234560046",
+      "innName": "Paracetamol 500mg Tablet",
+      "displayBn": "প্যারাসিটামল ৫০০ মিগ্রা ট্যাবলেট",
+      "dosageForm": "TABLET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "NONE",
+      "reorderLevel": 600,
+      "unitOfMeasure": "TABLET"
+    },
+    {
+      "itemCode": "AZITH-500",
+      "atcCode": "J01FA10",
+      "gtin14": "08901234560053",
+      "innName": "Azithromycin 500mg Tablet",
+      "displayBn": "অ্যাজিথ্রোমাইসিন ৫০০ মিগ্রা ট্যাবলেট",
+      "dosageForm": "TABLET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "MACROLIDE",
+      "reorderLevel": 150,
+      "unitOfMeasure": "TABLET"
+    },
+    {
+      "itemCode": "OXY-10IU",
+      "atcCode": "H01BB02",
+      "gtin14": "08901234560060",
+      "innName": "Oxytocin 10 IU/mL Injection Ampoule",
+      "displayBn": "অক্সিটোসিন ১০ আইইউ ইনজেকশন",
+      "dosageForm": "AMPOULE",
+      "storageZone": "COLD_2_8C",
+      "allergyClass": "NONE",
+      "reorderLevel": 50,
+      "unitOfMeasure": "AMPOULE"
+    },
+    {
+      "itemCode": "INS-NPH-100",
+      "atcCode": "A10AC01",
+      "gtin14": "08901234560077",
+      "innName": "Insulin Isophane (NPH) 100 IU/mL Vial",
+      "displayBn": "ইনসুলিন (NPH) ১০০ আইইউ ভায়াল",
+      "dosageForm": "VIAL",
+      "storageZone": "COLD_2_8C",
+      "allergyClass": "NONE",
+      "reorderLevel": 30,
+      "unitOfMeasure": "VIAL"
+    },
+    {
+      "itemCode": "RUTF-92G",
+      "atcCode": "V06DX",
+      "gtin14": "08901234560084",
+      "innName": "Ready-to-Use Therapeutic Food (RUTF 92g Sachet)",
+      "displayBn": "পুষ্টি পেস্ট (RUTF ৯২ গ্রাম)",
+      "dosageForm": "SACHET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "PEANUT",
+      "reorderLevel": 450,
+      "unitOfMeasure": "SACHET"
+    },
+    {
+      "itemCode": "ACT-AL-20-120",
+      "atcCode": "P01BF01",
+      "gtin14": "08901234560091",
+      "innName": "Artemether 20mg + Lumefantrine 120mg Tablet",
+      "displayBn": "আর্টিমিথার + লুমেফ্যান্ট্রিন ট্যাবলেট",
+      "dosageForm": "TABLET",
+      "storageZone": "CRT_15_25C",
+      "allergyClass": "NONE",
+      "reorderLevel": 180,
+      "unitOfMeasure": "TABLET"
+    }
+  ],
+  "humanitarianKits": [
+    {
+      "kitCode": "WHO-IEHK-2017-BASIC",
+      "name": "WHO Interagency Emergency Health Kit (IEHK 2017) — Basic Module",
+      "targetPopulation": 1000,
+      "durationMonths": 3,
+      "components": [
+        { "itemCode": "AMOX-500", "quantityPerKit": 1000 },
+        { "itemCode": "ORS-SACHET", "quantityPerKit": 200 },
+        { "itemCode": "ZINC-20", "quantityPerKit": 200 },
+        { "itemCode": "PARA-500", "quantityPerKit": 1000 }
+      ]
+    },
+    {
+      "kitCode": "WHO-CHOLERA-CENTRAL",
+      "name": "WHO Cholera Kit — Central Oral Rehydration Module",
+      "targetPopulation": 100,
+      "durationMonths": 1,
+      "components": [
+        { "itemCode": "ORS-SACHET", "quantityPerKit": 600 },
+        { "itemCode": "ZINC-20", "quantityPerKit": 300 },
+        { "itemCode": "AZITH-500", "quantityPerKit": 100 }
+      ]
+    }
+  ]
+}

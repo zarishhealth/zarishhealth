@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/aid-distribution-log.json",
+  "title": "NFI, Hygiene & Cash/Voucher Aid Distribution Log",
+  "x-zh-form": {
+    "formId": "zh-form-aid-distribution-log",
+    "version": "1.0.0",
+    "domain": "NGO",
+    "fhirResourceType": "SupplyDelivery",
+    "targetMfe": "zh-mfe-ngo-beneficiary",
+    "labels": {
+      "en": "NFI, Hygiene & Aid Distribution Log",
+      "bn": "ত্রাণ, হাইজিন কিট ও নগদ সহায়তা বিতরণ লগ"
+    }
+  },
+  "type": "object",
+  "required": [
+    "household_code",
+    "assistance_package",
+    "quantity_distributed",
+    "verification_method",
+    "distribution_date"
+  ],
+  "properties": {
+    "household_code": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "x-zh-labels": { "en": "Beneficiary Household Code / UNHCR FCN", "bn": "উপকারভোগী খানা কোড / FCN" }
+    },
+    "assistance_package": {
+      "type": "string",
+      "enum": ["HYGIENE_DIGNITY_KIT", "SHELTER_TARPAULIN_NFI", "CHOLERA_WASH_AQUATABS", "MATERNAL_NUTRITION_VOUCHER", "MULTIPURPOSE_CASH_BDT"],
+      "x-zh-labels": { "en": "Assistance Package Type", "bn": "সহায়তা প্যাকেজের ধরন" },
+      "x-zh-options": {
+        "HYGIENE_DIGNITY_KIT": { "en": "Household Hygiene & Women's Dignity Kit", "bn": "হাইজিন ও ডিগনিটি কিট" },
+        "SHELTER_TARPAULIN_NFI": { "en": "Emergency Shelter Upgrade & NFI Kit", "bn": "জরুরি আশ্রয় ও NFI কিট" },
+        "CHOLERA_WASH_AQUATABS": { "en": "AWD Prevention Soap + Aquatabs Kit", "bn": "ডায়রিয়া প্রতিরোধ সাবান ও অ্যাকুয়াট্যাব" },
+        "MATERNAL_NUTRITION_VOUCHER": { "en": "PLW Fresh Food Nutrition Voucher", "bn": "গর্ভবতী ও প্রসূতি পুষ্টি ভাউচার" },
+        "MULTIPURPOSE_CASH_BDT": { "en": "Multipurpose Cash Transfer (BDT)", "bn": "নগদ অর্থ সহায়তা (BDT)" }
+      }
+    },
+    "quantity_distributed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 1,
+      "x-zh-labels": { "en": "Units / Kits Distributed", "bn": "বিতরণকৃত কিট / ইউনিট সংখ্যা" }
+    },
+    "cash_value_bdt": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000,
+      "x-zh-labels": { "en": "Cash / Voucher Value (BDT)", "bn": "নগদ / ভাউচার মূল্য (টাকা)" }
+    },
+    "verification_method": {
+      "type": "string",
+      "enum": ["UNHCR_SMART_CARD", "PAPER_TOKEN_SIGNED", "MAJHI_WITNESSED"],
+      "x-zh-labels": { "en": "Beneficiary Verification Method", "bn": "যাচাইকরণ পদ্ধতি" },
+      "x-zh-options": {
+        "UNHCR_SMART_CARD": { "en": "UNHCR Smart Card / FCN Match", "bn": "UNHCR স্মার্ট কার্ড যাচাই" },
+        "PAPER_TOKEN_SIGNED": { "en": "Distribution Token & Thumbprint/Signature", "bn": "টোকেন ও স্বাক্ষর/টিপসই" },
+        "MAJHI_WITNESSED": { "en": "Community Focal Point Witnessed (Emergency)", "bn": "স্থানীয় প্রতিনিধির সাক্ষ্যে" }
+      }
+    },
+    "distribution_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-labels": { "en": "Distribution Date", "bn": "বিতরণের তারিখ" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "cash_value_bdt",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "assistance_package",
+        "operator": "IN",
+        "value": ["MATERNAL_NUTRITION_VOUCHER", "MULTIPURPOSE_CASH_BDT"]
+      }
+    }
+  ]
+}

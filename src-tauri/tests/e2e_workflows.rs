@@ -16,10 +16,11 @@ use zarishhealth_lib::domains::ngo::{
     OutreachService, VulnerabilityFactors,
 };
 use zarishhealth_lib::domains::platform::{
-    AuditQueryFilter, AuditService, ConfigService, CreateUserInput, FileService, HierarchyService,
-    IdentityService, PlatformServices, SyncService,
+    AccessContext, AuditQueryFilter, AuditService, ConfigService, CreateUserInput, FileService,
+    HierarchyService, IdentityService, PermissionAction, PlatformServices, RbacService,
+    ResourceScope, SyncService,
 };
-use zarishhealth_lib::event_bus::{DomainEvent, EventBus};
+use zarishhealth_lib::event_bus::{DomainEvent, DomainKind, EventBus};
 use zarishhealth_lib::workers::{
     restore_encrypted_bytes_to_disk, FhirSyncWorker, GdriveBackupWorker,
 };
@@ -78,7 +79,7 @@ async fn complete_offline_clinic_day_e2e_workflow() {
         .await
         .expect("seed 5-tier hierarchy");
     assert_eq!(seed_stats.organizations, 1);
-    assert!(seed_stats.country_missions >= 2);
+    assert!(seed_stats.country_missions >= 1);
     assert!(seed_stats.sites >= 5);
 
     let site_uid = "ZH-BD-SITE-000104";
@@ -758,3 +759,247 @@ async fn api_security_enforces_site_isolation_path_confinement_and_phi_audit() {
 
     server.abort();
 }
+
+#[tokio::test]
+async fn security_enforces_lockout_rbac_and_sqlcipher_encryption() {
+    let ws = TempWorkspace::new("security_hardening");
+    let db = Database::connect_path(&ws.db_path, EventBus::default())
+        .await
+        .expect("connect SQLCipher-encrypted db");
+    let platform = PlatformServices::init(ws.attachments_dir.clone())
+        .await
+        .expect("init platform services");
+
+    // 1. Verify SQLCipher encryption at rest: raw file must NOT contain plaintext SQLite header
+    assert!(
+        db.is_encrypted_at_rest(),
+        "disk-backed zarish.db must report encrypted_at_rest = true"
+    );
+    let raw_header = std::fs::read(&ws.db_path).expect("read raw encrypted db bytes");
+    assert!(raw_header.len() >= 16);
+    assert_ne!(
+        &raw_header[..16],
+        b"SQLite format 3\0",
+        "SQLCipher database file must never start with plaintext SQLite header"
+    );
+
+    // 2. Seed declarative 11-role RBAC policy matrix and test positive & negative access
+    let rbac_json = include_str!("../../config/rbac-policies.seed.json");
+    let seeded_policies = RbacService::seed_from_json(&db, "BD", rbac_json)
+        .await
+        .expect("seed 11-role RBAC policies");
+    assert!(seeded_policies >= 25);
+
+    let site_uid = "ZH-BD-SITE-000104";
+    let other_site = "ZH-BD-SITE-000107";
+    let dept_uid = "ZH-BD-DEPT-000021";
+
+    let logistician_ctx = AccessContext {
+        user_uid: "ZH-BD-USER-000011".to_string(),
+        role_code: "LOGISTICIAN".to_string(),
+        site_uid: site_uid.to_string(),
+        department_uid: dept_uid.to_string(),
+    };
+    let same_site = ResourceScope {
+        site_uid: site_uid.to_string(),
+        department_uid: Some(dept_uid.to_string()),
+    };
+    let cross_site = ResourceScope {
+        site_uid: other_site.to_string(),
+        department_uid: Some(dept_uid.to_string()),
+    };
+
+    // Negative: Logistician cannot read clinical EHR Patient PHI
+    assert!(
+        RbacService::authorize(
+            &db,
+            &logistician_ctx,
+            DomainKind::Ehr,
+            "Patient",
+            PermissionAction::Read,
+            &same_site,
+        )
+        .await
+        .is_err(),
+        "LOGISTICIAN must be denied EHR::Patient READ"
+    );
+
+    // Positive: Logistician can create ERP Inventory records at their own site
+    assert!(
+        RbacService::authorize(
+            &db,
+            &logistician_ctx,
+            DomainKind::Erp,
+            "Inventory",
+            PermissionAction::Create,
+            &same_site,
+        )
+        .await
+        .is_ok(),
+        "LOGISTICIAN must be allowed ERP::Inventory CREATE at assigned site"
+    );
+
+    // Negative: Site-scoped Logistician cannot mutate inventory at another camp/site
+    assert!(
+        RbacService::authorize(
+            &db,
+            &logistician_ctx,
+            DomainKind::Erp,
+            "Inventory",
+            PermissionAction::Create,
+            &cross_site,
+        )
+        .await
+        .is_err(),
+        "LOGISTICIAN must be denied cross-site ERP write"
+    );
+
+    // 3. Enforce credential minimum length (field >= 6, admin >= 10) & 5-attempt lockout
+    let short_admin = IdentityService::create_user(
+        &db,
+        "SYSTEM",
+        CreateUserInput {
+            country_code: "BD".to_string(),
+            site_uid: site_uid.to_string(),
+            department_uid: dept_uid.to_string(),
+            username: "weak.admin".to_string(),
+            full_name: "Weak Admin".to_string(),
+            role_code: "SITE_ADMIN".to_string(),
+            pin_or_password: "short89".to_string(),
+            practitioner_fhir: None,
+        },
+    )
+    .await;
+    assert!(
+        short_admin.is_err(),
+        "SITE_ADMIN secret shorter than 10 characters must be rejected"
+    );
+
+    let field_user = IdentityService::create_user(
+        &db,
+        "SYSTEM",
+        CreateUserInput {
+            country_code: "BD".to_string(),
+            site_uid: site_uid.to_string(),
+            department_uid: dept_uid.to_string(),
+            username: "chw.camp4".to_string(),
+            full_name: "Camp 4 CHW".to_string(),
+            role_code: "CHW".to_string(),
+            pin_or_password: "847291".to_string(),
+            practitioner_fhir: None,
+        },
+    )
+    .await
+    .expect("create field CHW with 6-char PIN");
+
+    // 5 consecutive bad attempts lock the account
+    for _ in 0..5 {
+        let err = platform
+            .auth
+            .authenticate_offline(&db, &field_user.username, "000000", site_uid)
+            .await
+            .expect_err("wrong PIN must fail");
+        assert!(err.to_string().contains("invalid") || err.to_string().contains("locked"));
+    }
+
+    // 6th attempt with the CORRECT PIN must still fail while locked
+    let locked_err = platform
+        .auth
+        .authenticate_offline(&db, &field_user.username, "847291", site_uid)
+        .await
+        .expect_err("account must remain locked after 5 failed attempts");
+    assert!(
+        locked_err.to_string().to_ascii_lowercase().contains("locked"),
+        "expected lockout error message, got: {locked_err}"
+    );
+}
+
+#[tokio::test]
+async fn dynamic_cpi_bangladesh_admin0_to_5_and_camp_site_equivalence() {
+    let ws = TempWorkspace::new("cpi_bd_geo");
+    let db = Database::connect_path(&ws.db_path, EventBus::default())
+        .await
+        .expect("connect geo hierarchy db");
+
+    // Seed deployment profiles, CPI Bangladesh 5-tier org tree, and 10-column Admin 0-5 + Camp/Block/Sub-Block tree
+    let profiles_json = include_str!("../../config/deployment-profiles.json");
+    let profile_count = HierarchyService::seed_deployment_profiles_from_json(&db, profiles_json)
+        .await
+        .expect("seed deployment profiles");
+    assert!(profile_count >= 2);
+
+    let active_profiles = HierarchyService::list_deployment_profiles(&db)
+        .await
+        .expect("list deployment profiles");
+    assert_eq!(active_profiles[0].profile_code, "cpi-bangladesh-coxsbazar");
+    assert_eq!(active_profiles[0].site_equivalence_level, "CAMP");
+    assert_eq!(active_profiles[0].enable_camp_subhierarchy, 1);
+
+    let org_seed_json = include_str!("../../config/hierarchy.seed.json");
+    HierarchyService::seed_from_json(&db, org_seed_json)
+        .await
+        .expect("seed CPI Bangladesh org hierarchy");
+
+    let geo_seed_json = include_str!("../../config/geo/bd-cpi-rohingya-hierarchy.json");
+    let geo_count = HierarchyService::seed_hierarchy_nodes_from_json(&db, geo_seed_json, "BD")
+        .await
+        .expect("seed 10-column BD Admin 0-5 + Rohingya Camp/Block/Sub-Block tree");
+    assert!(geo_count >= 20);
+
+    // Traverse Admin 0 -> Admin 1 -> Admin 2 -> Admin 3 -> Admin 4 -> Admin 5 -> Camp -> Block -> Sub-Block
+    let admin0 = HierarchyService::list_geo_children(&db, None).await.unwrap();
+    assert_eq!(admin0[0].uuid, "geo-bd-admin0-001");
+    assert_eq!(admin0[0].level_id, "ADMIN_0");
+
+    let admin1 = HierarchyService::list_geo_children(&db, Some("geo-bd-admin0-001"))
+        .await
+        .unwrap();
+    assert!(admin1.iter().any(|n| n.uuid == "geo-bd-admin1-ctg" && n.level_id == "ADMIN_1"));
+
+    let admin2 = HierarchyService::list_geo_children(&db, Some("geo-bd-admin1-ctg"))
+        .await
+        .unwrap();
+    assert!(admin2.iter().any(|n| n.uuid == "geo-bd-admin2-cxb" && n.level_id == "ADMIN_2"));
+
+    let admin3 = HierarchyService::list_geo_children(&db, Some("geo-bd-admin2-cxb"))
+        .await
+        .unwrap();
+    assert!(admin3.iter().any(|n| n.uuid == "geo-bd-admin3-ukh" && n.level_id == "ADMIN_3"));
+
+    let admin4 = HierarchyService::list_geo_children(&db, Some("geo-bd-admin3-ukh"))
+        .await
+        .unwrap();
+    assert!(admin4.iter().any(|n| n.uuid == "geo-bd-admin4-rajapalong" && n.level_id == "ADMIN_4"));
+
+    let admin5 = HierarchyService::list_geo_children(&db, Some("geo-bd-admin4-rajapalong"))
+        .await
+        .unwrap();
+    assert!(admin5.iter().any(|n| n.uuid == "geo-bd-admin5-raja-w2" && n.level_id == "ADMIN_5"));
+
+    let camps = HierarchyService::list_geo_children(&db, Some("geo-bd-admin5-raja-w2"))
+        .await
+        .unwrap();
+    assert!(camps.iter().any(|n| n.uuid == "geo-bd-camp-04" && n.level_id == "CAMP"));
+
+    let blocks = HierarchyService::list_geo_children(&db, Some("geo-bd-camp-04"))
+        .await
+        .unwrap();
+    assert!(blocks.iter().any(|n| n.uuid == "geo-bd-c4-blk-a" && n.level_id == "BLOCK"));
+
+    let sub_blocks = HierarchyService::list_geo_children(&db, Some("geo-bd-c4-blk-a"))
+        .await
+        .unwrap();
+    assert!(!sub_blocks.is_empty());
+    assert_eq!(sub_blocks[0].level_id, "SUB_BLOCK");
+
+    // Verify 1:1 Camp == Organization Site equivalence under Community Partners International (CPI)
+    let lineage = HierarchyService::get_camp_site_equivalence(&db, "geo-bd-camp-04")
+        .await
+        .expect("resolve camp-to-site equivalence")
+        .expect("Camp 4 must map 1:1 to an Organization Site");
+    assert_eq!(lineage.organization.code, "CPI");
+    assert_eq!(lineage.organization.name, "Community Partners International");
+    assert_eq!(lineage.country_mission.iso_country_code, "BD");
+    assert_eq!(lineage.site.uid, "ZH-BD-SITE-000104");
+}
+

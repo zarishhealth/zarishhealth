@@ -5,15 +5,71 @@ use std::path::Path;
 use std::str::FromStr;
 use std::time::Duration;
 
+use rand::rngs::OsRng;
+use rand::RngCore;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteSynchronous};
 use sqlx::{Sqlite, SqlitePool, Transaction};
 use uuid::Uuid;
+use zeroize::Zeroize;
 
 use crate::db::uid::{next_uid_in_tx, CanonicalUid};
 use crate::error::{AppError, AppResult};
 use crate::event_bus::{DomainEvent, DomainKind, EventBus};
+
+const SQLCIPHER_KEYRING_SERVICE: &str = "org.zarishhealth.ecosystem";
+const SQLCIPHER_KEYRING_ACCOUNT: &str = "zarish.db.master_key.v1";
+
+/// Resolves or provisions a 256-bit (64-hex-char) SQLCipher database master key.
+/// Precedence:
+/// 1. `ZARISH_DB_KEY_HEX` environment variable (64 hex chars — headless/CI deployments)
+/// 2. Native OS Credential Vault (`keyring-rs` — desktop/mobile field devices)
+/// 3. Ephemeral 256-bit CSPRNG key for in-memory or temporary test databases when keyring is unavailable.
+pub fn resolve_or_provision_db_key(is_ephemeral: bool) -> AppResult<String> {
+    if let Ok(env_key) = std::env::var("ZARISH_DB_KEY_HEX") {
+        let trimmed = env_key.trim();
+        if is_valid_hex_key_256(trimmed) {
+            return Ok(trimmed.to_ascii_lowercase());
+        }
+        return Err(AppError::Crypto(
+            "ZARISH_DB_KEY_HEX must be exactly 64 hexadecimal characters (256 bits)".to_string(),
+        ));
+    }
+
+    if !is_ephemeral {
+        if let Ok(entry) = keyring::Entry::new(SQLCIPHER_KEYRING_SERVICE, SQLCIPHER_KEYRING_ACCOUNT)
+        {
+            if let Ok(existing) = entry.get_password() {
+                let trimmed = existing.trim();
+                if is_valid_hex_key_256(trimmed) {
+                    return Ok(trimmed.to_ascii_lowercase());
+                }
+            }
+            let generated = generate_random_hex_key_256();
+            if entry.set_password(&generated).is_ok() {
+                return Ok(generated);
+            }
+        }
+    }
+
+    Ok(generate_random_hex_key_256())
+}
+
+fn generate_random_hex_key_256() -> String {
+    let mut raw = [0u8; 32];
+    OsRng.fill_bytes(&mut raw);
+    let mut hex = String::with_capacity(64);
+    for b in raw {
+        let _ = write!(&mut hex, "{b:02x}");
+    }
+    raw.zeroize();
+    hex
+}
+
+fn is_valid_hex_key_256(candidate: &str) -> bool {
+    candidate.len() == 64 && candidate.bytes().all(|b| b.is_ascii_hexdigit())
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "UPPERCASE")]
@@ -89,39 +145,96 @@ pub struct AdjustStockInput {
     pub reference_uid: Option<String>,
 }
 
-/// Authoritative local SQLite (`zarish.db`) persistence engine with WAL mode,
-/// atomic Lamport-clocked `sync_event_queue`, chained `audit_ledger`, and `EventBus`.
+/// Authoritative local SQLCipher-encrypted SQLite (`zarish.db`) persistence engine
+/// with WAL mode, atomic Lamport-clocked `sync_event_queue`, chained `audit_ledger`, and `EventBus`.
 #[derive(Debug, Clone)]
 pub struct Database {
     pool: SqlitePool,
     event_bus: EventBus,
+    encrypted_at_rest: bool,
 }
 
 impl Database {
-    /// Connects to a SQLite database file on disk, enables WAL mode, and runs migrations.
+    /// Connects to a SQLCipher-encrypted SQLite database file on disk using the OS keyring master key.
     pub async fn connect_path(db_path: &Path, event_bus: EventBus) -> AppResult<Self> {
+        let is_temp = db_path.starts_with(std::env::temp_dir());
+        let mut key_hex = resolve_or_provision_db_key(is_temp)?;
+        let res = Self::connect_path_with_key(db_path, &key_hex, event_bus).await;
+        key_hex.zeroize();
+        res
+    }
+
+    /// Connects to a SQLite database file on disk with an explicit 256-bit hex SQLCipher key.
+    pub async fn connect_path_with_key(
+        db_path: &Path,
+        key_hex: &str,
+        event_bus: EventBus,
+    ) -> AppResult<Self> {
         if let Some(parent) = db_path.parent() {
             if !parent.as_os_str().is_empty() {
                 tokio::fs::create_dir_all(parent).await?;
             }
         }
         let url = format!("sqlite://{}", db_path.to_string_lossy());
-        Self::connect_url(&url, event_bus).await
+        Self::connect_url_with_key(&url, Some(key_hex), event_bus).await
     }
 
-    /// Connects to a SQLite URL, configures WAL + `synchronous=NORMAL`, and runs embedded migrations.
+    /// Connects to a SQLite URL, applies SQLCipher encryption (when non-memory),
+    /// configures WAL + `synchronous=NORMAL`, and runs embedded migrations.
     pub async fn connect_url(database_url: &str, event_bus: EventBus) -> AppResult<Self> {
-        let options = SqliteConnectOptions::from_str(database_url)?
+        let is_memory = database_url.contains(":memory:");
+        if is_memory {
+            return Self::connect_url_with_key(database_url, None, event_bus).await;
+        }
+        let mut key_hex = resolve_or_provision_db_key(true)?;
+        let res = Self::connect_url_with_key(database_url, Some(&key_hex), event_bus).await;
+        key_hex.zeroize();
+        res
+    }
+
+    /// Connects to a SQLite URL with optional 256-bit SQLCipher hex key applied to every pooled connection.
+    pub async fn connect_url_with_key(
+        database_url: &str,
+        sqlcipher_key_hex: Option<&str>,
+        event_bus: EventBus,
+    ) -> AppResult<Self> {
+        let is_memory = database_url.contains(":memory:");
+        let mut options = SqliteConnectOptions::from_str(database_url)?
             .create_if_missing(true)
             .journal_mode(SqliteJournalMode::Wal)
             .synchronous(SqliteSynchronous::Normal)
             .foreign_keys(true)
             .busy_timeout(Duration::from_secs(5));
 
+        let encrypted_at_rest = if let Some(key_hex) = sqlcipher_key_hex {
+            if !is_valid_hex_key_256(key_hex) {
+                return Err(AppError::Crypto(
+                    "SQLCipher key must be exactly 64 hexadecimal characters".to_string(),
+                ));
+            }
+            options = options
+                .pragma("key", format!("\"x'{key_hex}'\""))
+                .pragma("cipher_compatibility", "4")
+                .pragma("cipher_memory_security", "ON");
+            !is_memory
+        } else {
+            false
+        };
+
         let pool = SqlitePoolOptions::new()
             .max_connections(8)
             .connect_with(options)
             .await?;
+
+        // Fail-closed key verification before running migrations
+        let _schema_check: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM sqlite_master")
+            .fetch_one(&pool)
+            .await
+            .map_err(|e| {
+                AppError::Crypto(format!(
+                    "failed to unlock SQLCipher database (wrong key or corrupted file): {e}"
+                ))
+            })?;
 
         sqlx::query("PRAGMA journal_mode = WAL;")
             .execute(&pool)
@@ -132,7 +245,6 @@ impl Database {
 
         sqlx::migrate!("./migrations").run(&pool).await?;
 
-        let is_memory = database_url.contains(":memory:");
         let active_mode: String = sqlx::query_scalar("PRAGMA journal_mode;")
             .fetch_one(&pool)
             .await?;
@@ -143,7 +255,15 @@ impl Database {
             )));
         }
 
-        Ok(Self { pool, event_bus })
+        Ok(Self {
+            pool,
+            event_bus,
+            encrypted_at_rest,
+        })
+    }
+
+    pub fn is_encrypted_at_rest(&self) -> bool {
+        self.encrypted_at_rest
     }
 
     pub fn pool(&self) -> &SqlitePool {

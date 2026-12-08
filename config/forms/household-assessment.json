@@ -4,7 +4,7 @@
   "title": "Humanitarian Household Vulnerability & Rapid Needs Assessment",
   "x-zh-form": {
     "formId": "zh-form-household-assessment",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "domain": "NGO",
     "fhirResourceType": "QuestionnaireResponse",
     "targetMfe": "zh-mfe-ngo-assessments",
@@ -13,8 +13,14 @@
       "bn": "খানাভিত্তিক ঝুঁকি ও জরুরি চাহিদা মূল্যায়ন"
     }
   },
+  "x-zh-sections": [
+    { "id": "location", "labels": { "en": "Geographic & Camp/Block Location", "bn": "ভৌগোলিক ও ক্যাম্প/ব্লক অবস্থান" } },
+    { "id": "wash_shelter", "labels": { "en": "WASH, Shelter & Food Security", "bn": "পানি, আশ্রয় ও খাদ্য নিরাপত্তা" } },
+    { "id": "health_score", "labels": { "en": "Health Risks & Vulnerability Index", "bn": "স্বাস্থ্য ঝুঁকি ও স্কোর" } }
+  ],
   "type": "object",
   "required": [
+    "geo_location_path",
     "household_size",
     "head_of_household_gender",
     "primary_water_source",
@@ -24,10 +30,20 @@
     "unvaccinated_children_present"
   ],
   "properties": {
+    "geo_location_path": {
+      "type": "string",
+      "x-zh-section": "location",
+      "x-zh-widget": "geo-cascade",
+      "x-zh-labels": {
+        "en": "Admin 0-5 / Camp -> Block -> Sub-Block Location",
+        "bn": "প্রশাসনিক / ক্যাম্প -> ব্লক -> সাব-ব্লক অবস্থান"
+      }
+    },
     "household_size": {
       "type": "integer",
       "minimum": 1,
       "maximum": 30,
+      "x-zh-section": "location",
       "x-zh-labels": {
         "en": "Total Household Members",
         "bn": "পরিবারের মোট সদস্য সংখ্যা"
@@ -41,6 +57,7 @@
     "head_of_household_gender": {
       "type": "string",
       "enum": ["MALE", "FEMALE", "CHILD_HEADED", "ELDERLY_60_PLUS"],
+      "x-zh-section": "location",
       "x-zh-labels": {
         "en": "Head of Household Profile",
         "bn": "খানা প্রধানের ধরন"
@@ -55,6 +72,7 @@
     "primary_water_source": {
       "type": "string",
       "enum": ["TUBEWELL_SAFE", "PIPED_CHLORINATED", "SURFACE_UNPROTECTED", "TRUCKED_EMERGENCY"],
+      "x-zh-section": "wash_shelter",
       "x-zh-labels": {
         "en": "Primary Drinking Water Source",
         "bn": "খাবার পানির প্রধান উৎস"
@@ -74,6 +92,7 @@
     "shelter_damage_severity": {
       "type": "string",
       "enum": ["INTACT", "MINOR_REPAIR", "MAJOR_DAMAGE", "DESTROYED"],
+      "x-zh-section": "wash_shelter",
       "x-zh-labels": {
         "en": "Shelter Structural Condition",
         "bn": "বসতঘরের বর্তমান অবস্থা"
@@ -93,6 +112,7 @@
     "emergency_shelter_kit_needed": {
       "type": "boolean",
       "default": false,
+      "x-zh-section": "wash_shelter",
       "x-zh-labels": {
         "en": "Immediate Emergency Shelter & NFI Kit Required?",
         "bn": "তাৎক্ষণিক জরুরি আশ্রয় ও NFI কিট প্রয়োজন কি?"
@@ -102,6 +122,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 5,
+      "x-zh-section": "wash_shelter",
       "x-zh-labels": {
         "en": "Meals Consumed by Household Yesterday",
         "bn": "গতকাল পরিবারের সদস্যরা কত বেলা খেয়েছে"
@@ -114,6 +135,7 @@
     },
     "pregnant_or_lactating_present": {
       "type": "boolean",
+      "x-zh-section": "health_score",
       "x-zh-labels": {
         "en": "Pregnant or Lactating Woman in Household?",
         "bn": "পরিবারে গর্ভবতী বা স্তন্যদানকারী মা আছেন কি?"
@@ -122,6 +144,7 @@
     "anc_clinic_referral_issued": {
       "type": "boolean",
       "default": false,
+      "x-zh-section": "health_score",
       "x-zh-labels": {
         "en": "Electronic ANC/PNC Clinic Referral Issued?",
         "bn": "ক্লিনিকে ANC/PNC রেফারেল পাঠানো হয়েছে কি?"
@@ -129,6 +152,7 @@
     },
     "unvaccinated_children_present": {
       "type": "boolean",
+      "x-zh-section": "health_score",
       "x-zh-labels": {
         "en": "Children Under 5 Missing Routine EPI Vaccines?",
         "bn": "৫ বছরের কম বয়সী শিশুদের টিকা বাকি আছে কি?"
@@ -139,32 +163,15 @@
       "minimum": 0,
       "maximum": 20,
       "default": 0,
+      "x-zh-section": "health_score",
       "x-zh-labels": {
-        "en": "Suspected Acute Watery Diarrhea Cases (Past 48h)",
-        "bn": "গত ৪৮ ঘণ্টায় ডায়রিয়া আক্রান্ত সদস্য সংখ্যা"
+        "en": "Suspected Acute Watery Diarrhoea Cases (Past 48h — ICD-11 1A00)",
+        "bn": "গত ৪৮ ঘণ্টায় তীব্র ডায়রিয়া আক্রান্ত সদস্য সংখ্যা"
       },
       "x-zh-terminology": {
-        "system": "http://hl7.org/fhir/sid/icd-10",
-        "code": "A09",
-        "display": "Acute watery diarrhea"
-      }
-    },
-    "gps_latitude": {
-      "type": "number",
-      "minimum": -90,
-      "maximum": 90,
-      "x-zh-labels": {
-        "en": "GPS Latitude",
-        "bn": "জিপিএস অক্ষাংশ"
-      }
-    },
-    "gps_longitude": {
-      "type": "number",
-      "minimum": -180,
-      "maximum": 180,
-      "x-zh-labels": {
-        "en": "GPS Longitude",
-        "bn": "জিপিএস দ্রাঘিমাংশ"
+        "system": "http://id.who.int/icd/release/11/mms",
+        "code": "1A00",
+        "display": "Cholera / Acute watery diarrhoea"
       }
     },
     "vulnerability_score": {
@@ -172,6 +179,7 @@
       "readOnly": true,
       "minimum": 0,
       "maximum": 20,
+      "x-zh-section": "health_score",
       "x-zh-labels": {
         "en": "Computed Household Vulnerability Score (0–20)",
         "bn": "পরিবারের ঝুঁকির স্কোর (০–২০)"

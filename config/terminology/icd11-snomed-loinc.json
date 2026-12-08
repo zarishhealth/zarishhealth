@@ -1,0 +1,301 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/terminology-pack-v1.json",
+  "version": "1.0.0",
+  "systems": {
+    "icd11Mms": "http://id.who.int/icd/release/11/mms",
+    "icd11Foundation": "http://id.who.int/icd/entity",
+    "snomedCtGps": "http://snomed.info/sct",
+    "loinc": "http://loinc.org",
+    "ucum": "http://unitsofmeasure.org",
+    "dicom": "http://dicom.nema.org/resources/ontology/DCM"
+  },
+  "concepts": [
+    {
+      "code": "1A00",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/257068234",
+      "icd10Crosswalk": "A00.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Cholera (Acute Watery Diarrhoea)",
+      "displayBn": "কলেরা (তীব্র পাতলা পায়খানা)",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1A02",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1566039407",
+      "icd10Crosswalk": "A03.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Intestinal infections due to Shigella (Acute Bloody Diarrhoea)",
+      "displayBn": "শিগেলা জনিত রক্ত আমাশয়",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1A40.0",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1442473923",
+      "icd10Crosswalk": "A09",
+      "category": "DIAGNOSIS",
+      "displayEn": "Gastroenteritis or colitis without specification of infectious agent",
+      "displayBn": "তীব্র ডায়রিয়া / গ্যাস্ট্রোএন্টেরাইটিস",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1C17",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1922536835",
+      "icd10Crosswalk": "A36.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Diphtheria",
+      "displayBn": "ডিপথেরিয়া",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1D2Z",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1175952828",
+      "icd10Crosswalk": "A97.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Dengue fever, unspecified",
+      "displayBn": "ডেঙ্গু জ্বর",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1F03",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1959883044",
+      "icd10Crosswalk": "B05.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Measles",
+      "displayBn": "হাম (মিজলস)",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1F40",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1439886552",
+      "icd10Crosswalk": "B50.9",
+      "category": "EWARS_DIAGNOSIS",
+      "displayEn": "Malaria due to Plasmodium falciparum",
+      "displayBn": "ফ্যালসিপেরাম ম্যালেরিয়া",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1B10",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1911258245",
+      "icd10Crosswalk": "A15.0",
+      "category": "CHRONIC_INFECTIOUS",
+      "displayEn": "Tuberculosis of the respiratory system",
+      "displayBn": "ফুসফুসের যক্ষ্মা (টিবি)",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "1C62",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1331467874",
+      "icd10Crosswalk": "B24",
+      "category": "CHRONIC_INFECTIOUS",
+      "displayEn": "Human immunodeficiency virus disease without mention of associated disease",
+      "displayBn": "এইচআইভি (HIV) সংক্রমণ",
+      "ewarsNotifiable": false
+    },
+    {
+      "code": "CA07.0",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/1642025150",
+      "icd10Crosswalk": "J06.9",
+      "category": "DIAGNOSIS",
+      "displayEn": "Acute upper respiratory infection, unspecified",
+      "displayBn": "তীব্র শ্বাসতন্ত্রের সংক্রমণ (ARI)",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "CA40",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/142052508",
+      "icd10Crosswalk": "J18.9",
+      "category": "DIAGNOSIS",
+      "displayEn": "Pneumonia",
+      "displayBn": "নিউমোনিয়া",
+      "ewarsNotifiable": true
+    },
+    {
+      "code": "5B51",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/458687859",
+      "icd10Crosswalk": "E43",
+      "category": "NUTRITION",
+      "displayEn": "Wasting in infants, children or adolescents (SAM / MAM)",
+      "displayBn": "তীব্র ও মাঝারি অপুষ্টি (SAM/MAM)",
+      "ewarsNotifiable": false
+    },
+    {
+      "code": "BA00",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/761947693",
+      "icd10Crosswalk": "I10",
+      "category": "NCD",
+      "displayEn": "Essential hypertension",
+      "displayBn": "উচ্চ রক্তচাপ",
+      "ewarsNotifiable": false
+    },
+    {
+      "code": "5A11",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/119724091",
+      "icd10Crosswalk": "E11.9",
+      "category": "NCD",
+      "displayEn": "Type 2 diabetes mellitus",
+      "displayBn": "টাইপ-২ ডায়াবেটিস",
+      "ewarsNotifiable": false
+    },
+    {
+      "code": "JA24",
+      "system": "http://id.who.int/icd/release/11/mms",
+      "foundationUri": "http://id.who.int/icd/entity/62948914",
+      "icd10Crosswalk": "O14.9",
+      "category": "MATERNAL",
+      "displayEn": "Pre-eclampsia",
+      "displayBn": "প্রি-এক্লাম্পসিয়া",
+      "ewarsNotifiable": false
+    },
+    {
+      "code": "386661006",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_FINDING",
+      "displayEn": "Fever (finding)",
+      "displayBn": "জ্বর"
+    },
+    {
+      "code": "49727002",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_FINDING",
+      "displayEn": "Cough (finding)",
+      "displayBn": "কাশি"
+    },
+    {
+      "code": "62315008",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_FINDING",
+      "displayEn": "Diarrhoea (finding)",
+      "displayBn": "পাতলা পায়খানা"
+    },
+    {
+      "code": "91936005",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_ALLERGY",
+      "displayEn": "Allergy to penicillin (finding)",
+      "displayBn": "পেনিসিলিন অ্যালার্জি"
+    },
+    {
+      "code": "387406002",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_ALLERGY",
+      "displayEn": "Sulfonamide (substance)",
+      "displayBn": "সালফোনামাইড অ্যালার্জি"
+    },
+    {
+      "code": "51185008",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_BODYSITE",
+      "displayEn": "Thoracic structure (Chest)",
+      "displayBn": "বক্ষ (চেস্ট)"
+    },
+    {
+      "code": "818983003",
+      "system": "http://snomed.info/sct",
+      "category": "SNOMED_GPS_BODYSITE",
+      "displayEn": "Abdomen",
+      "displayBn": "পেট (অ্যাবডোমেন)"
+    },
+    {
+      "code": "8310-5",
+      "system": "http://loinc.org",
+      "unit": "Cel",
+      "category": "VITAL_SIGN",
+      "displayEn": "Body temperature",
+      "displayBn": "শরীরের তাপমাত্রা"
+    },
+    {
+      "code": "8867-4",
+      "system": "http://loinc.org",
+      "unit": "/min",
+      "category": "VITAL_SIGN",
+      "displayEn": "Heart rate",
+      "displayBn": "নাড়ির গতি"
+    },
+    {
+      "code": "9279-1",
+      "system": "http://loinc.org",
+      "unit": "/min",
+      "category": "VITAL_SIGN",
+      "displayEn": "Respiratory rate",
+      "displayBn": "শ্বাস-প্রশ্বাসের হার"
+    },
+    {
+      "code": "8480-6",
+      "system": "http://loinc.org",
+      "unit": "mm[Hg]",
+      "category": "VITAL_SIGN",
+      "displayEn": "Systolic blood pressure",
+      "displayBn": "সিস্টোলিক রক্তচাপ"
+    },
+    {
+      "code": "8462-4",
+      "system": "http://loinc.org",
+      "unit": "mm[Hg]",
+      "category": "VITAL_SIGN",
+      "displayEn": "Diastolic blood pressure",
+      "displayBn": "ডায়াস্টোলিক রক্তচাপ"
+    },
+    {
+      "code": "59408-5",
+      "system": "http://loinc.org",
+      "unit": "%",
+      "category": "VITAL_SIGN",
+      "displayEn": "Oxygen saturation in Arterial blood by Pulse oximetry",
+      "displayBn": "অক্সিজেন স্যাচুরেশন (SpO2)"
+    },
+    {
+      "code": "56072-2",
+      "system": "http://loinc.org",
+      "unit": "cm",
+      "category": "ANTHROPOMETRY",
+      "displayEn": "Circumference Mid upper arm (MUAC)",
+      "displayBn": "বাহুর মধ্যভাগের পরিধি (MUAC)"
+    },
+    {
+      "code": "39156-5",
+      "system": "http://loinc.org",
+      "unit": "kg/m2",
+      "category": "ANTHROPOMETRY",
+      "displayEn": "Body mass index (BMI)",
+      "displayBn": "বডি মাস ইনডেক্স (BMI)"
+    },
+    {
+      "code": "718-7",
+      "system": "http://loinc.org",
+      "unit": "g/dL",
+      "category": "LAB_PANEL",
+      "displayEn": "Hemoglobin [Mass/volume] in Blood",
+      "displayBn": "হিমোগ্লোবিন"
+    },
+    {
+      "code": "51587-4",
+      "system": "http://loinc.org",
+      "unit": "{pos/neg}",
+      "category": "LAB_PANEL",
+      "displayEn": "Plasmodium falciparum + Pan antigen rapid diagnostic test",
+      "displayBn": "ম্যালেরিয়া আরডিটি (RDT)"
+    },
+    {
+      "code": "2345-7",
+      "system": "http://loinc.org",
+      "unit": "mg/dL",
+      "category": "LAB_PANEL",
+      "displayEn": "Glucose [Mass/volume] in Serum or Plasma",
+      "displayBn": "রক্তের শর্করা (গ্লুকোজ)"
+    }
+  ]
+}

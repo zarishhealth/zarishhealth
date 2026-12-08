@@ -1,0 +1,10 @@
+# Zarish Health Ecosystem Code Ownership
+* @zarishhealth/core-architects
+/src-tauri/src/db/ @zarishhealth/security-lead @zarishhealth/rust-core
+/src-tauri/src/domains/platform/ @zarishhealth/security-lead @zarishhealth/rust-core
+/src-tauri/src/workers/ @zarishhealth/security-lead @zarishhealth/rust-core
+/config/rbac-policies.seed.json @zarishhealth/security-lead
+/config/forms/ @zarishhealth/clinical-informatics
+/config/terminology/ @zarishhealth/clinical-informatics
+/config/geo/ @zarishhealth/meal-gis
+/.github/ @zarishhealth/release-engineering

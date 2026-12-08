@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/chronic-ncd-tb-hiv-followup.json",
+  "title": "Chronic NCD, TB DOTS & HIV Cohort Follow-Up",
+  "x-zh-form": {
+    "formId": "zh-form-chronic-ncd-tb-hiv-followup",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "CarePlan",
+    "targetMfe": "zh-mfe-care-programs",
+    "labels": {
+      "en": "Chronic NCD, TB DOTS & HIV Cohort Follow-Up",
+      "bn": "দীর্ঘমেয়াদী রোগ (NCD), যক্ষ্মা ও HIV ফলোআপ"
+    }
+  },
+  "type": "object",
+  "required": [
+    "program_cohort",
+    "adherence_level",
+    "refill_days_supplied",
+    "next_appointment_date"
+  ],
+  "properties": {
+    "program_cohort": {
+      "type": "string",
+      "enum": ["NCD_HYPERTENSION", "NCD_DIABETES", "TB_DOTS", "HIV_ART"],
+      "x-zh-labels": { "en": "Chronic Care Cohort Program", "bn": "দীর্ঘমেয়াদী সেবা প্রোগ্রাম" },
+      "x-zh-options": {
+        "NCD_HYPERTENSION": { "en": "Hypertension Management (ICD-11 BA00)", "bn": "উচ্চ রক্তচাপ নিয়ন্ত্রণ" },
+        "NCD_DIABETES": { "en": "Type 2 Diabetes Management (ICD-11 5A11)", "bn": "ডায়াবেটিস নিয়ন্ত্রণ" },
+        "TB_DOTS": { "en": "Tuberculosis DOTS Cohort (ICD-11 1B10)", "bn": "যক্ষ্মা (TB DOTS)" },
+        "HIV_ART": { "en": "HIV Antiretroviral Therapy (ICD-11 1C62)", "bn": "এইচআইভি (HIV ART)" }
+      },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "dynamic", "display": "Chronic cohort ICD-11" }
+    },
+    "adherence_level": {
+      "type": "string",
+      "enum": ["GOOD_95_PLUS", "FAIR_80_94", "POOR_BELOW_80", "INTERRUPTED"],
+      "x-zh-labels": { "en": "Medication Adherence Assessment", "bn": "ওষুধ সেবনের নিয়মানুবর্তিতা" },
+      "x-zh-options": {
+        "GOOD_95_PLUS": { "en": "Good (>= 95% doses taken)", "bn": "ভালো (৯৫%+)" },
+        "FAIR_80_94": { "en": "Fair (80–94% doses taken)", "bn": "মোটামুটি (৮০-৯৪%)" },
+        "POOR_BELOW_80": { "en": "Poor (< 80% — Adherence Counseling)", "bn": "দুর্বল (< ৮০%)" },
+        "INTERRUPTED": { "en": "Treatment Interrupted (CHW Defaulter Trace)", "bn": "চিকিৎসা বন্ধ (CHW ট্রেসিং প্রয়োজন)" }
+      }
+    },
+    "sputum_conversion_result": {
+      "type": "string",
+      "enum": ["NEGATIVE_CONVERTED", "POSITIVE_PERSISTENT", "PENDING"],
+      "x-zh-labels": { "en": "TB Month-2 / Month-5 Sputum Conversion", "bn": "যক্ষ্মার কফ পরীক্ষার ফলাফল" },
+      "x-zh-options": {
+        "NEGATIVE_CONVERTED": { "en": "Smear / Xpert Negative (Converted)", "bn": "নেগেটিভ (সুস্থতার পথে)" },
+        "POSITIVE_PERSISTENT": { "en": "Positive (Assess MDR-TB)", "bn": "পজিটিভ (MDR-TB যাচাই)" },
+        "PENDING": { "en": "Pending Lab Result", "bn": "ফলাফল অপেক্ষমাণ" }
+      }
+    },
+    "refill_days_supplied": {
+      "type": "integer",
+      "minimum": 7,
+      "maximum": 180,
+      "default": 30,
+      "x-zh-labels": { "en": "Multi-Month Dispensing / Refill Days Supplied", "bn": "সরবরাহকৃত ওষুধের দিন সংখ্যা" }
+    },
+    "next_appointment_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-labels": { "en": "Next Cohort Follow-Up Date", "bn": "পরবর্তী ফলোআপ তারিখ" }
+    },
+    "chw_tracing_triggered": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Trigger CHW Camp/Block Defaulter Tracing Task?", "bn": "CHW ফলোআপ ট্রেসিং চালু করবেন কি?" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "sputum_conversion_result",
+      "action": "SHOW",
+      "condition": {
+        "field": "program_cohort",
+        "operator": "EQ",
+        "value": "TB_DOTS"
+      }
+    },
+    {
+      "targetField": "chw_tracing_triggered",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "adherence_level",
+        "operator": "IN",
+        "value": ["POOR_BELOW_80", "INTERRUPTED"]
+      }
+    }
+  ]
+}

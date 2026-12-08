@@ -8,14 +8,17 @@
     "dev": "vite --port 5173 --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --port 4173",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@sqlite.org/sqlite-wasm": "^3.46.1-build1",
     "@tauri-apps/api": "^2.0.0"
   },
   "devDependencies": {
+    "happy-dom": "^15.11.7",
     "typescript": "^5.6.2",
-    "vite": "^5.4.10"
+    "vite": "^5.4.10",
+    "vitest": "^2.1.9"
   }
 }

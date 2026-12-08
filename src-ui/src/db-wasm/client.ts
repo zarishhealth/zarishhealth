@@ -34,6 +34,7 @@ export class WasmEdgeCache {
         return {
           initialized: false,
           storageMode: 'memory',
+          phiStorageMode: 'memory',
           patientCount: 0,
           beneficiaryCount: 0,
           terminologyCount: 0,
@@ -154,6 +155,13 @@ export class WasmEdgeCache {
   public async getStats(): Promise<WasmCacheStats> {
     await this.init();
     return this.send<WasmCacheStats>({ id: 0, type: 'STATS' });
+  }
+
+  public async clearPhiCache(): Promise<boolean> {
+    if (!this.worker) {
+      return true;
+    }
+    return this.send<boolean>({ id: 0, type: 'CLEAR_PHI_CACHE' });
   }
 
   private send<T>(command: WorkerCommand): Promise<T> {

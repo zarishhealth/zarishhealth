@@ -30,8 +30,9 @@ tower-http = { version = "0.6", features = ["cors", "trace"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 
-# Authoritative Local SQLite Persistence (WAL Mode)
+# Authoritative Local SQLite Persistence (SQLCipher AES-256 + WAL Mode)
 sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "sqlite", "chrono", "uuid", "migrate"] }
+libsqlite3-sys = { version = "0.30", features = ["bundled-sqlcipher-vendored-openssl"] }
 
 # Background Sync, HTTP Transport & Zero-Knowledge Cryptography
 reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
@@ -41,6 +42,7 @@ argon2 = "0.5"
 rand = "0.8"
 flate2 = "1.0"
 base64 = "0.22"
+zeroize = "1.8"
 
 # Native OS Credential Vault Integration
 keyring = { version = "3.2", features = ["apple-native", "windows-native", "sync-secret-service"] }

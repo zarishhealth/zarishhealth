@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/patient-registration.json",
+  "title": "Patient Demographic & Camp/Admin Registration",
+  "x-zh-form": {
+    "formId": "zh-form-patient-registration",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Patient",
+    "targetMfe": "zh-mfe-patient-registration",
+    "labels": {
+      "en": "Patient Demographic & Camp/Admin Registration",
+      "bn": "রোগীর নিবন্ধন ও ক্যাম্প/ঠিকানা তথ্য"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "identity", "labels": { "en": "Identity & BD-Core / UNHCR Identifiers", "bn": "পরিচয় ও জাতীয়/ক্যাম্প নম্বর" } },
+    { "id": "demographics", "labels": { "en": "Demographics & Contact", "bn": "ব্যক্তিগত তথ্য ও যোগাযোগ" } },
+    { "id": "geo", "labels": { "en": "Geographic Address (Admin 0–5 / Camp-Block-SubBlock)", "bn": "ভৌগোলিক ঠিকানা (অ্যাডমিন / ক্যাম্প-ব্লক)" } }
+  ],
+  "type": "object",
+  "required": [
+    "population_group",
+    "given_name",
+    "family_name",
+    "gender",
+    "birth_date",
+    "geo_location_path"
+  ],
+  "properties": {
+    "population_group": {
+      "type": "string",
+      "enum": ["FDMN_ROHINGYA", "HOST_COMMUNITY", "OTHER_DISPLACED"],
+      "x-zh-section": "identity",
+      "x-zh-labels": { "en": "Population Category", "bn": "জনগোষ্ঠীর ধরন" },
+      "x-zh-options": {
+        "FDMN_ROHINGYA": { "en": "Rohingya Refugee / FDMN (Camp)", "bn": "রোহিঙ্গা শরণার্থী (ক্যাম্প)" },
+        "HOST_COMMUNITY": { "en": "Host Community (Bangladesh Resident)", "bn": "স্থানীয় জনগোষ্ঠী (হোস্ট কমিউনিটি)" },
+        "OTHER_DISPLACED": { "en": "Other Displaced / Mobile Population", "bn": "অন্যান্য বাস্তুচ্যুত জনগোষ্ঠী" }
+      }
+    },
+    "identifier_type": {
+      "type": "string",
+      "enum": ["UNHCR_FCN", "UNHCR_PROGRES", "BD_NID", "BD_BRN", "NONE"],
+      "x-zh-section": "identity",
+      "x-zh-labels": { "en": "Official Identifier Type (BD-Core / UNHCR)", "bn": "পরিচয়পত্রের ধরন" },
+      "x-zh-options": {
+        "UNHCR_FCN": { "en": "UNHCR Family Counting Number (FCN)", "bn": "UNHCR এফসিএন (FCN)" },
+        "UNHCR_PROGRES": { "en": "UNHCR ProGres Individual ID", "bn": "UNHCR প্রোগ্রেস আইডি" },
+        "BD_NID": { "en": "Bangladesh National ID (NID)", "bn": "জাতীয় পরিচয়পত্র (NID)" },
+        "BD_BRN": { "en": "Bangladesh Birth Registration (BRN)", "bn": "জন্ম নিবন্ধন নম্বর (BRN)" },
+        "NONE": { "en": "No Official ID Presented", "bn": "কোনো পরিচয়পত্র নেই" }
+      }
+    },
+    "national_or_camp_id": {
+      "type": "string",
+      "maxLength": 64,
+      "x-zh-section": "identity",
+      "x-zh-labels": { "en": "Identifier Number (FCN / NID / BRN)", "bn": "পরিচয়পত্র নম্বর" }
+    },
+    "given_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-zh-section": "demographics",
+      "x-zh-labels": { "en": "Given Name", "bn": "প্রথম নাম" }
+    },
+    "family_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-zh-section": "demographics",
+      "x-zh-labels": { "en": "Family / Father's Name", "bn": "বংশনাম / পিতার নাম" }
+    },
+    "gender": {
+      "type": "string",
+      "enum": ["female", "male", "other", "unknown"],
+      "x-zh-section": "demographics",
+      "x-zh-labels": { "en": "Administrative Sex", "bn": "লিঙ্গ" },
+      "x-zh-options": {
+        "female": { "en": "Female", "bn": "নারী" },
+        "male": { "en": "Male", "bn": "পুরুষ" },
+        "other": { "en": "Other", "bn": "অন্যান্য" },
+        "unknown": { "en": "Unknown", "bn": "অজানা" }
+      }
+    },
+    "birth_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "demographics",
+      "x-zh-labels": { "en": "Date of Birth", "bn": "জন্ম তারিখ" }
+    },
+    "phone": {
+      "type": "string",
+      "maxLength": 32,
+      "x-zh-section": "demographics",
+      "x-zh-labels": { "en": "Mobile Phone Number", "bn": "মোবাইল নম্বর" }
+    },
+    "geo_location_path": {
+      "type": "string",
+      "x-zh-section": "geo",
+      "x-zh-widget": "geo-cascade",
+      "x-zh-labels": {
+        "en": "Location Hierarchy (Admin 0–5 & Camp / Block / Sub-Block)",
+        "bn": "অবস্থান কাঠামো (অ্যাডমিন ০-৫ এবং ক্যাম্প/ব্লক/সাব-ব্লক)"
+      }
+    },
+    "shelter_or_house_number": {
+      "type": "string",
+      "maxLength": 64,
+      "x-zh-section": "geo",
+      "x-zh-labels": { "en": "Shelter / Majhi Sub-Block Plot or House No.", "bn": "শেল্টার / বাড়ি নম্বর" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "national_or_camp_id",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "identifier_type",
+        "operator": "NEQ",
+        "value": "NONE"
+      }
+    }
+  ]
+}

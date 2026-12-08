@@ -458,6 +458,123 @@ impl FhirSyncWorker {
 
         (handle, shutdown_tx)
     }
+
+    /// Projects a native HL7 FHIR R5 Patient JSON into a Bangladesh Core FHIR IG (R4 / DGHS CCDS)
+    /// compatible Patient resource for national health information exchange bridges.
+    pub fn project_to_bd_core_r4_patient(r5_patient: &serde_json::Value) -> serde_json::Value {
+        let id = r5_patient
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        let gender = r5_patient
+            .get("gender")
+            .and_then(|v| v.as_str())
+            .unwrap_or("unknown");
+        let birth_date = r5_patient
+            .get("birthDate")
+            .and_then(|v| v.as_str())
+            .unwrap_or_default();
+        let name = r5_patient
+            .get("name")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!([]));
+        let identifier = r5_patient
+            .get("identifier")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!([]));
+        let telecom = r5_patient
+            .get("telecom")
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!([]));
+
+        serde_json::json!({
+            "resourceType": "Patient",
+            "id": id,
+            "meta": {
+                "profile": ["https://dghs.gov.bd/fhir/StructureDefinition/bd-patient"],
+                "tag": [{
+                    "system": "https://zarishhealth.org/interop/fhir-bridge",
+                    "code": "BD-CORE-R4"
+                }]
+            },
+            "active": true,
+            "identifier": identifier,
+            "name": name,
+            "telecom": telecom,
+            "gender": gender,
+            "birthDate": birth_date
+        })
+    }
+
+    /// Generates an HL7 International Patient Summary (IPS) document Bundle for cross-facility
+    /// refugee/host-community referrals (Composition + Patient + Conditions/Allergies/Medications).
+    pub fn build_ips_summary_bundle(
+        patient_resource: serde_json::Value,
+        clinical_resources: Vec<serde_json::Value>,
+    ) -> serde_json::Value {
+        let now = Utc::now().to_rfc3339();
+        let pat_id = patient_resource
+            .get("id")
+            .and_then(|v| v.as_str())
+            .unwrap_or("unknown")
+            .to_string();
+
+        let composition = serde_json::json!({
+            "resourceType": "Composition",
+            "id": format!("ips-{pat_id}"),
+            "status": "final",
+            "type": {
+                "coding": [{
+                    "system": "http://loinc.org",
+                    "code": "60591-5",
+                    "display": "Patient summary Document"
+                }]
+            },
+            "subject": { "reference": format!("Patient/{pat_id}") },
+            "date": now,
+            "title": "Zarish Health International Patient Summary (IPS)",
+            "section": [
+                {
+                    "title": "Active Problems, Allergies, Medications & Immunizations",
+                    "code": {
+                        "coding": [{
+                            "system": "http://loinc.org",
+                            "code": "11450-4",
+                            "display": "Problem list - Reported"
+                        }]
+                    }
+                }
+            ]
+        });
+
+        let mut entries = vec![
+            serde_json::json!({ "fullUrl": format!("urn:zarish:ips:Composition:{pat_id}"), "resource": composition }),
+            serde_json::json!({ "fullUrl": format!("urn:zarish:ips:Patient:{pat_id}"), "resource": patient_resource }),
+        ];
+
+        for (idx, res) in clinical_resources.into_iter().enumerate() {
+            let rtype = res
+                .get("resourceType")
+                .and_then(|v| v.as_str())
+                .unwrap_or("Basic")
+                .to_string();
+            entries.push(serde_json::json!({
+                "fullUrl": format!("urn:zarish:ips:{rtype}:{idx}"),
+                "resource": res
+            }));
+        }
+
+        serde_json::json!({
+            "resourceType": "Bundle",
+            "id": Uuid::new_v4().to_string(),
+            "meta": {
+                "profile": ["http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips"]
+            },
+            "type": "document",
+            "timestamp": now,
+            "entry": entries
+        })
+    }
 }
 
 async fn resolve_hub_endpoint(db: &Database, config: &FhirSyncConfig) -> Option<String> {

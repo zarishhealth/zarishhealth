@@ -1,0 +1,80 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/epi-schedules-v1.json",
+  "version": "1.0.0",
+  "countryProgram": "Bangladesh EPI & Cox's Bazar Humanitarian Campaign",
+  "coldChainRangeCelsius": { "min": 2.0, "max": 8.0 },
+  "vaccines": [
+    {
+      "cvxCode": "19",
+      "vaccineCode": "BCG",
+      "nameEn": "BCG (Tuberculosis)",
+      "nameBn": "বিসিজি (যক্ষ্মা)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 0, "overdueAfterDays": 42, "route": "INTRADERMAL", "site": "LEFT_UPPER_ARM" }
+      ]
+    },
+    {
+      "cvxCode": "198",
+      "vaccineCode": "PENTA",
+      "nameEn": "Pentavalent (DTP-HepB-Hib)",
+      "nameBn": "পেন্টাভ্যালেন্ট (৫ রোগের টিকা)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 42, "overdueAfterDays": 70, "route": "INTRAMUSCULAR", "site": "LEFT_ANTEROLATERAL_THIGH" },
+        { "doseNumber": 2, "targetAgeDays": 70, "overdueAfterDays": 98, "route": "INTRAMUSCULAR", "site": "LEFT_ANTEROLATERAL_THIGH" },
+        { "doseNumber": 3, "targetAgeDays": 98, "overdueAfterDays": 126, "route": "INTRAMUSCULAR", "site": "LEFT_ANTEROLATERAL_THIGH" }
+      ]
+    },
+    {
+      "cvxCode": "133",
+      "vaccineCode": "PCV",
+      "nameEn": "Pneumococcal Conjugate Vaccine (PCV-10)",
+      "nameBn": "পিসিভি (নিউমোনিয়া টিকা)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 42, "overdueAfterDays": 70, "route": "INTRAMUSCULAR", "site": "RIGHT_ANTEROLATERAL_THIGH" },
+        { "doseNumber": 2, "targetAgeDays": 70, "overdueAfterDays": 98, "route": "INTRAMUSCULAR", "site": "RIGHT_ANTEROLATERAL_THIGH" },
+        { "doseNumber": 3, "targetAgeDays": 126, "overdueAfterDays": 168, "route": "INTRAMUSCULAR", "site": "RIGHT_ANTEROLATERAL_THIGH" }
+      ]
+    },
+    {
+      "cvxCode": "02",
+      "vaccineCode": "bOPV",
+      "nameEn": "Bivalent Oral Polio Vaccine (bOPV)",
+      "nameBn": "ওপিভি (পোলিও টিকা)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 42, "overdueAfterDays": 70, "route": "ORAL", "site": "MOUTH" },
+        { "doseNumber": 2, "targetAgeDays": 70, "overdueAfterDays": 98, "route": "ORAL", "site": "MOUTH" },
+        { "doseNumber": 3, "targetAgeDays": 98, "overdueAfterDays": 126, "route": "ORAL", "site": "MOUTH" }
+      ]
+    },
+    {
+      "cvxCode": "04",
+      "vaccineCode": "MR",
+      "nameEn": "Measles-Rubella (MR)",
+      "nameBn": "এমআর (হাম ও রুবেলা)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 270, "overdueAfterDays": 315, "route": "SUBCUTANEOUS", "site": "RIGHT_UPPER_ARM" },
+        { "doseNumber": 2, "targetAgeDays": 450, "overdueAfterDays": 540, "route": "SUBCUTANEOUS", "site": "RIGHT_UPPER_ARM" }
+      ]
+    },
+    {
+      "cvxCode": "113",
+      "vaccineCode": "Td",
+      "nameEn": "Tetanus-Diphtheria (Maternal / Women of Childbearing Age)",
+      "nameBn": "টিডি (ধনুষ্টংকার ও ডিপথেরিয়া)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 5475, "overdueAfterDays": 5535, "route": "INTRAMUSCULAR", "site": "LEFT_DELTOID" },
+        { "doseNumber": 2, "targetAgeDays": 5505, "overdueAfterDays": 5565, "route": "INTRAMUSCULAR", "site": "LEFT_DELTOID" }
+      ]
+    },
+    {
+      "cvxCode": "26",
+      "vaccineCode": "OCV",
+      "nameEn": "Oral Cholera Vaccine (Emergency Campaign)",
+      "nameBn": "মুখে খাওয়ার কলেরা টিকা (OCV)",
+      "doses": [
+        { "doseNumber": 1, "targetAgeDays": 365, "overdueAfterDays": 395, "route": "ORAL", "site": "MOUTH" },
+        { "doseNumber": 2, "targetAgeDays": 379, "overdueAfterDays": 409, "route": "ORAL", "site": "MOUTH" }
+      ]
+    }
+  ]
+}

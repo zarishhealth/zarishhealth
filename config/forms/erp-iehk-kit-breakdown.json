@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-iehk-kit-breakdown.json",
+  "title": "WHO IEHK & Cholera Emergency Kit Unpacking",
+  "x-zh-form": {
+    "formId": "zh-form-erp-iehk-kit-breakdown",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-warehouse",
+    "labels": {
+      "en": "WHO IEHK & Cholera Emergency Kit Unpacking",
+      "bn": "WHO IEHK ও কলেরা জরুরি কিট আনপ্যাকিং"
+    }
+  },
+  "type": "object",
+  "required": [
+    "kit_bom_code",
+    "kit_boxes_opened",
+    "waybill_reference",
+    "seal_intact",
+    "shortage_or_damage_found"
+  ],
+  "properties": {
+    "kit_bom_code": {
+      "type": "string",
+      "enum": ["WHO-IEHK-2017-BASIC", "WHO-CHOLERA-CENTRAL", "UNFPA-RH-KIT-6"],
+      "x-zh-labels": { "en": "Standardized Humanitarian Kit BOM", "bn": "মানসম্মত জরুরি কিট (BOM)" },
+      "x-zh-options": {
+        "WHO-IEHK-2017-BASIC": { "en": "WHO IEHK 2017 — Basic Unit (1,000 people / 3m)", "bn": "WHO IEHK বেসিক কিট" },
+        "WHO-CHOLERA-CENTRAL": { "en": "WHO Cholera Kit — Central Oral Rehydration Module", "bn": "WHO কলেরা কিট" },
+        "UNFPA-RH-KIT-6": { "en": "UNFPA Reproductive Health Kit 6 (Clinical Delivery)", "bn": "UNFPA প্রজনন স্বাস্থ্য কিট ৬" }
+      }
+    },
+    "kit_boxes_opened": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 200,
+      "default": 1,
+      "x-zh-labels": { "en": "Number of Kit Modules Unpacked to Site FEFO Stock", "bn": "খোলা কিটের সংখ্যা" }
+    },
+    "waybill_reference": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "x-zh-labels": { "en": "Donor / Warehouse Waybill Reference", "bn": "ওয়েবিল / চালান নম্বর" }
+    },
+    "seal_intact": {
+      "type": "boolean",
+      "default": true,
+      "x-zh-labels": { "en": "Security Tamper Seals Intact on Arrival?", "bn": "নিরাপত্তা সিল অক্ষত ছিল কি?" }
+    },
+    "shortage_or_damage_found": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Any Missing or Damaged Component Lines Found?", "bn": "কোনো ঘাটতি বা ক্ষতিগ্রস্ত মালামাল পাওয়া গেছে কি?" }
+    },
+    "discrepancy_report_notes": {
+      "type": "string",
+      "maxLength": 500,
+      "x-zh-labels": { "en": "Discrepancy & Donor Claim Details", "bn": "ঘাটতি বা ক্ষতির বিবরণ" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "discrepancy_report_notes",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "shortage_or_damage_found",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

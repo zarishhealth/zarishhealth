@@ -1,0 +1,440 @@
+# Zarish Health repository deep-dive
+
+## Scope and evidence
+
+This review is grounded in the repository’s `main` tree at commit [`9d34cc2`](https://github.com/zarishhealth/zarishhealth/tree/9d34cc29914b901e1559b5a0f7c5328a46f27f1e), plus the files and workflow configuration listed below. The repository is private; its metadata identifies it as a Tauri/Rust monorepo. The complete tracked-path inventory is provided below.
+
+**Important scope distinction:** this is a full tree inventory and a deep review of the project documents, root app/build configuration, AI Studio documents, database schema, Tauri configuration, CI workflow, and representative security-sensitive Rust/TypeScript paths. It is **not** a line-by-line audit of every domain service and micro-frontend. The inventory establishes what is present; the findings identify where further implementation-level verification is needed before production.
+
+The requested exact path `public/aistudio/` is **not present**. The AI Studio documents are under [`public/assets/aistudio/`](https://github.com/zarishhealth/zarishhealth/tree/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/public/assets/aistudio). The repository root contains `walkthrough.md`, but the six specification files that its AI Studio material expects at the root are not there.
+
+---
+
+## 1. Executive Summary Dashboard
+
+Scores below are **static-review estimates**, not test results or certification claims. They represent the observed alignment of this repository with its stated design and production goals—not the organization’s GitHub settings or a compliance assessment.
+
+| Capability | Estimated alignment | Assessment |
+|---|---:|---|
+| Repository structure and domain breadth | 75% | Broad backend, UI, configuration, and test structure exists; documentation and implementation inventories disagree. |
+| Product/build entrypoint clarity | 25% | Competing root React/AI Studio and Tauri `src-ui` app entrypoints are not clearly separated. |
+| Application security foundations | 45% | There are meaningful controls and security tests, but at-rest encryption claims conflict with the inspected database configuration. |
+| CI reproducibility and supply-chain hardening | 30% | Cross-platform workflow exists, but dependency fallbacks and mutable action tags weaken reproducibility. |
+| Release readiness and distribution | 25% | Build artifacts are attempted; signing, notarization, verification, release provenance, and platform-specific validation are not demonstrated. |
+| Privacy and regulatory readiness | 20% | Audit and consent concepts exist, but repository evidence does not establish operational, legal, or regulatory compliance. |
+| Documentation consistency | 35% | AI Studio assets contain substantial specifications; filenames, paths, versioning, and claims are inconsistent with the actual repository. |
+| Automated quality coverage | 40% | Rust integration coverage is substantial in the inspected file; UI tests, accessibility checks, security scanning, and performance gates are not visible in the tree. |
+
+**Overall:** there is a substantial prototype and a meaningful native-app foundation. The repository is **not yet demonstrably production-ready**. Highest-priority blockers are the conflicting app entrypoints, unverified local database encryption, inconsistent claims in the walkthrough and AI Studio documents, and a release workflow that does not yet demonstrate trustworthy production releases.
+
+---
+
+## 2. Complete Repository Inventory
+
+This inventory lists the tracked files returned by the recursive tree query. Directories are grouped for readability.
+
+### Root
+
+- `.env.example`
+- `.gitignore`
+- `index.html`
+- `metadata.json`
+- `package.json`
+- `tsconfig.json`
+- `vite.config.ts`
+- `walkthrough.md`
+
+### GitHub
+
+- `.github/workflows/build-release.yml`
+
+There are no other tracked `.github` files in this tree: no visible CODEOWNERS, Dependabot configuration, issue/PR templates, security policy, or separate test/security workflows.
+
+### Configuration
+
+- `config/forms/clinical-triage.json`
+- `config/forms/household-assessment.json`
+- `config/forms/vitals-capture.json`
+- `config/hierarchy.seed.json`
+- `config/importmap.json`
+
+### AI Studio documents
+
+These are in `public/assets/aistudio/`, **not** `public/aistudio/`.
+
+- `public/assets/aistudio/AGENT_PROMPTS_ec805123.md`
+- `public/assets/aistudio/ARCHITECTURE_e0ee6964.md`
+- `public/assets/aistudio/ARCHITECTURE_fd90f5f5.md`
+- `public/assets/aistudio/DOMAIN_CATALOG_7baac1e0.md`
+- `public/assets/aistudio/GEMINI_f7e86276.md`
+- `public/assets/aistudio/PRD_99cb247f.md`
+- `public/assets/aistudio/README_093fe94b.md`
+- `public/assets/aistudio/TECH_STACK_678e4c79.md`
+
+### Rust/Tauri backend
+
+- `src-tauri/Cargo.toml`
+- `src-tauri/build.rs`
+- `src-tauri/migrations/0001_init.sql`
+- `src-tauri/tauri.conf.json`
+- `src-tauri/tests/e2e_workflows.rs`
+- `src-tauri/src/lib.rs`
+- `src-tauri/src/main.rs`
+- `src-tauri/src/error.rs`
+- `src-tauri/src/api/ipc.rs`
+- `src-tauri/src/api/mod.rs`
+- `src-tauri/src/db/mod.rs`
+- `src-tauri/src/db/uid.rs`
+- `src-tauri/src/event_bus/mod.rs`
+- `src-tauri/src/workers/fhir_sync.rs`
+- `src-tauri/src/workers/gdrive_backup.rs`
+- `src-tauri/src/workers/mod.rs`
+
+**EHR domain**
+
+- `src-tauri/src/domains/ehr/condition.rs`
+- `src-tauri/src/domains/ehr/consent.rs`
+- `src-tauri/src/domains/ehr/encounter.rs`
+- `src-tauri/src/domains/ehr/fhir_r5.rs`
+- `src-tauri/src/domains/ehr/imaging.rs`
+- `src-tauri/src/domains/ehr/immunization.rs`
+- `src-tauri/src/domains/ehr/lab.rs`
+- `src-tauri/src/domains/ehr/medication.rs`
+- `src-tauri/src/domains/ehr/mod.rs`
+- `src-tauri/src/domains/ehr/observation.rs`
+- `src-tauri/src/domains/ehr/patient.rs`
+- `src-tauri/src/domains/ehr/program.rs`
+- `src-tauri/src/domains/ehr/visit.rs`
+
+**ERP domain**
+
+- `src-tauri/src/domains/erp/asset.rs`
+- `src-tauri/src/domains/erp/finance.rs`
+- `src-tauri/src/domains/erp/fleet.rs`
+- `src-tauri/src/domains/erp/grant.rs`
+- `src-tauri/src/domains/erp/hr.rs`
+- `src-tauri/src/domains/erp/inventory.rs`
+- `src-tauri/src/domains/erp/mod.rs`
+- `src-tauri/src/domains/erp/procurement.rs`
+- `src-tauri/src/domains/erp/warehouse.rs`
+
+**NGO domain**
+
+- `src-tauri/src/domains/ngo/assessment.rs`
+- `src-tauri/src/domains/ngo/beneficiary.rs`
+- `src-tauri/src/domains/ngo/meal.rs`
+- `src-tauri/src/domains/ngo/mod.rs`
+- `src-tauri/src/domains/ngo/outreach.rs`
+- `src-tauri/src/domains/ngo/sitrep.rs`
+
+**Platform domain**
+
+- `src-tauri/src/domains/platform/audit.rs`
+- `src-tauri/src/domains/platform/auth.rs`
+- `src-tauri/src/domains/platform/backup.rs`
+- `src-tauri/src/domains/platform/config.rs`
+- `src-tauri/src/domains/platform/files.rs`
+- `src-tauri/src/domains/platform/hierarchy.rs`
+- `src-tauri/src/domains/platform/identity.rs`
+- `src-tauri/src/domains/platform/mod.rs`
+- `src-tauri/src/domains/platform/rbac.rs`
+- `src-tauri/src/domains/platform/reference.rs`
+- `src-tauri/src/domains/platform/sync.rs`
+
+### Tauri frontend workspace
+
+- `src-ui/index.html`
+- `src-ui/package.json`
+- `src-ui/package-lock.json`
+- `src-ui/tsconfig.json`
+- `src-ui/vite.config.ts`
+
+**SQLite-WASM**
+
+- `src-ui/src/db-wasm/client.ts`
+- `src-ui/src/db-wasm/sqlite-worker.ts`
+- `src-ui/src/db-wasm/types.ts`
+
+**MFE shared helper**
+
+- `src-ui/src/mfes/_shared/workspace-helper.ts`
+
+**EHR MFEs**
+
+- `src-ui/src/mfes/ehr/zh-mfe-care-programs.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-encounter-entry.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-immunization.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-lab-orders.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-lab-results.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-patient-chart.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-patient-registration.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-patient-search.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-pharmacy-dispense.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-queue-board.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-widget-conditions.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-widget-medications.ts`
+- `src-ui/src/mfes/ehr/zh-mfe-widget-vitals.ts`
+
+**ERP MFEs**
+
+- `src-ui/src/mfes/erp/zh-mfe-erp-finance.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-fleet.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-grants.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-hr.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-inventory.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-procurement.ts`
+- `src-ui/src/mfes/erp/zh-mfe-erp-warehouse.ts`
+
+**NGO MFEs**
+
+- `src-ui/src/mfes/ngo/zh-mfe-ngo-assessments.ts`
+- `src-ui/src/mfes/ngo/zh-mfe-ngo-beneficiary.ts`
+- `src-ui/src/mfes/ngo/zh-mfe-ngo-meal.ts`
+- `src-ui/src/mfes/ngo/zh-mfe-ngo-outreach.ts`
+
+**Platform MFEs**
+
+- `src-ui/src/mfes/platform/zh-mfe-admin-console.ts`
+- `src-ui/src/mfes/platform/zh-mfe-audit-viewer.ts`
+- `src-ui/src/mfes/platform/zh-mfe-auth.ts`
+- `src-ui/src/mfes/platform/zh-mfe-form-builder.ts`
+- `src-ui/src/mfes/platform/zh-mfe-hierarchy-manager.ts`
+- `src-ui/src/mfes/platform/zh-mfe-offline-sync.ts`
+
+**Shell and styles**
+
+- `src-ui/src/shell/api-client.ts`
+- `src-ui/src/shell/config-data.ts`
+- `src-ui/src/shell/form-renderer.ts`
+- `src-ui/src/shell/main.ts`
+- `src-ui/src/shell/router.ts`
+- `src-ui/src/shell/types.ts`
+- `src-ui/src/styles/components.css`
+- `src-ui/src/styles/layout.css`
+- `src-ui/src/styles/tokens.css`
+
+### Root React/Vite frontend
+
+- `src/App.tsx`
+- `src/index.css`
+- `src/main.tsx`
+
+---
+
+## 3. What the documents say—and where they diverge
+
+### `walkthrough.md`
+
+[`walkthrough.md`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/walkthrough.md) presents itself as a security review: it reports 101 files reviewed, 11 issues resolved, and several safeguards verified. It describes fixes for browser token storage, tenant scoping, actor attribution, backup path confinement, PHI-read auditing, and HTML injection.
+
+**What is useful:** it records a security-review narrative, affected areas, expected controls, and a named integration test.
+
+**What is missing or needs correction:**
+
+- It does not identify the exact reviewed commit, tool versions, test commands, test output, or independent reviewer.
+- The summary says there were 11 issues resolved, but the visible table contains fewer rows and some truncated descriptions; the full issue list and evidence are not auditable from the document.
+- It claims zero browser storage calls, while the SQLite-WASM worker persists patient/beneficiary cache rows and optimistic mutation payloads to OPFS when available. That may be acceptable only with a documented PHI threat model and verified device/storage protection; it is not equivalent to “no persisted sensitive data.”
+- The statement that sessions are kept in process memory is consistent with the inspected `api-client.ts` pattern, but AI Studio docs also claim session tokens are stored in the OS keyring. Reconcile this in the architecture and implementation documentation.
+- A hash-chained local audit table is useful tamper evidence, but it does not by itself establish an immutable or compliant audit system. The threat model must cover local administrator access, backup/restore, key management, time integrity, log export, and retention.
+- “Verified” should be replaced or qualified unless accompanied by reproducible evidence: CI run links, test results, scan reports, and specific commit references.
+
+### AI Studio specification suite
+
+The suite describes a **local-first Tauri v2 application** with a Rust/Axum/Tokio core, SQLite, FHIR R5 exchange, a TypeScript/Vite shell, and 30 MFEs. It defines a five-tier organization hierarchy, EHR/ERP/NGO modules, offline synchronization, encrypted backups, and performance targets. [`PRD`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/public/assets/aistudio/PRD_99cb247f.md) covers personas, requirements, non-functional targets, and delivery phases. [`DOMAIN_CATALOG`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/public/assets/aistudio/DOMAIN_CATALOG_7baac1e0.md) enumerates modules and MFEs. [`AGENT_PROMPTS`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/public/assets/aistudio/AGENT_PROMPTS_ec805123.md) and [`GEMINI`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/public/assets/aistudio/GEMINI_f7e86276.md) instruct agents to consume specification documents from the workspace root.
+
+**Key mismatches with the repository:**
+
+1. **The expected root specifications are missing.** The README, architecture, blueprint, domain catalog, PRD, and tech stack referenced as root files are only represented by selected documents under `public/assets/aistudio/`. `BLUEPRINT.md` is effectively present as `ARCHITECTURE_fd90f5f5.md`; there are two architecture files with different content. Relative links inside these docs point to files that are not at those locations.
+2. **The planned and checked-in MFE counts differ.** The catalog and prompts describe 30 MFEs, counting a shell and 29 feature modules. The `config/importmap.json` modules list contains 29 entries including auth, and `vite.config.ts` registers shell plus 29 feature entries. The actual source tree has **30 feature MFE files plus a shell entry**, because it includes `zh-mfe-ngo-sitrep.ts` in Rust but no corresponding MFE, and there is no platform `zh-mfe-shell.ts` file. Clarify the counting convention and define one generated registry as authoritative.
+3. **The UI feature inventory is inconsistent.** The catalog lists 12 EHR MFEs including a patient chart and widget modules; the checked-in source and import map broadly contain those, but the manifest’s “shell” handling differs from the prompt’s assertion that shell counts as a platform MFE.
+4. **The tech claims exceed the inspected configuration.** The docs claim SQLCipher support and local database encryption, while the inspected Cargo manifest declares SQLite through SQLx and does not show SQLCipher integration. The migration enables WAL and uses `synchronous = NORMAL`; that does not encrypt the database.
+5. **Some architecture statements describe aspirations, not proven capabilities.** Examples include all FHIR resources being strictly modeled to R5, OPFS being used as a safe PHI cache, native OS storage for credentials, the exact memory/install-size targets, and full offline write/sync behavior. Each needs implementation evidence and tests.
+6. **Requirements are not acceptance evidence.** The PRD’s HIPAA/GDPR alignment and performance goals are requirements, not proof of compliance or performance. The repository lacks visible benchmark results, interoperability validation reports, privacy/legal artifacts, and clinical safety evidence.
+
+### Root project files
+
+The root [`package.json`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/package.json), [`index.html`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/index.html), and `src/` files define a separate React/Vite application. The root package is named `react-example`, has React/Tailwind/Gemini/Express dependencies, and has no root lockfile in the tree. Its `src/App.tsx` renders an empty `<div>`. By contrast, Tauri’s [`tauri.conf.json`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/src-tauri/tauri.conf.json) builds `src-ui/`, and the workflow builds `src-ui/`.
+
+**This is a release-critical architecture ambiguity:** which app is the product—the root React/AI Studio app or the Tauri `src-ui` shell? The root package advertises an Express dependency and cleanup script for `server.js`, but no `server.js` appears in the tracked tree. The metadata also advertises a server-side Gemini capability, whereas `.env.example` describes a Gemini key injected at runtime by AI Studio. These are different runtime/deployment models and should not be mixed into the native app without an explicit decision.
+
+### Backend, database, and UI foundations
+
+- The schema in [`0001_init.sql`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/src-tauri/migrations/0001_init.sql) is extensive: hierarchy, EHR, ERP, NGO, sync queue, audit table, and indexes are present. The audit table has update/delete triggers, but the database itself is not shown as encrypted. The schema alone does not demonstrate that every mutation is transactionally coupled to audit and sync events.
+- [`auth.rs`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/src-tauri/src/domains/platform/auth.rs) uses Argon2 password hashing and random bearer tokens, but the inspected login path allows a minimum secret length of four characters and does not show login throttling, lockout, or a strong device/credential lifecycle policy. The project must decide whether short offline PINs are an accepted field requirement and add compensating protections.
+- The inspected IPC layer includes useful patterns: session validation, tenant-scope checks on selected writes, and actor attribution from the authenticated session. It also has calls that appear to rely on session validation without visibly applying resource-level RBAC or tenant filters at the IPC boundary. Audit those handler-by-handler and test direct IPC invocation; UI nav visibility is not an authorization control.
+- The UI uses a strict TypeScript configuration in `src-ui`, but the root TypeScript configuration and frontend setup represent a separate app. The shell mostly builds DOM safely; remaining static `innerHTML` uses should be inventoried and reviewed, even if they contain only fixed markup.
+- The WASM cache uses OPFS when available and memory otherwise. It stores patient/beneficiary cache records and serialized optimistic writes. Define which data can enter that cache, whether it includes PHI, how it is cleared, how it is encrypted or protected by the platform, and how shared-device/logout behavior works.
+
+---
+
+## 4. Detailed Findings and Risks
+
+### Critical — Resolve local PHI encryption claims
+
+The README and architecture documents claim SQLCipher/AES-256 encryption for the local database. The inspected dependency/configuration does not demonstrate SQLCipher, and the migration only configures SQLite journaling and synchronous behavior. Therefore, **do not claim the local database is encrypted at rest** based on this repository.
+
+**Required:** select and implement a supported at-rest encryption design for desktop and mobile, including key creation, storage, rotation/recovery, migration of existing databases, WAL/journal handling, backup/restore, and failure behavior. Verify it by inspecting actual database artifacts and test device-loss scenarios. If encryption is deferred, remove the claim and block real PHI use until the risk is explicitly accepted.
+
+### Critical — Choose one product entrypoint and deployment model
+
+The root React/AI Studio application, `src-ui` native shell, and AI Studio metadata describe overlapping but different products. The CI workflow only verifies and builds `src-ui`; it does not build or typecheck the root application.
+
+**Required:** document whether the root React app is disposable AI Studio scaffolding, a separate web product, or the actual app. Then remove it, isolate it in a dedicated package/repository, or add explicit checks and deployment configuration. Align metadata, environment variables, build scripts, and documentation.
+
+### High — OPFS/cache privacy and device lifecycle
+
+The walkthrough says sensitive UI caches are no longer persisted in browser storage, but `sqlite-worker.ts` persists patient and beneficiary cache tables in OPFS and includes an optimistic mutation queue. OPFS is persistent application storage, not a memory-only map.
+
+**Required:** document cache contents and retention; prohibit caching PHI until the storage threat model is approved; implement explicit per-user/site cache scoping, logout clearing, data minimization, secure deletion expectations, device-loss response, and an encryption strategy where supported. Add tests proving that one user/site cannot see another’s cache and that logout handles queued payloads correctly.
+
+### High — Authorization consistency across IPC and HTTP
+
+The UI hides modules based on role/site context, but that is not enforcement. The IPC file shows varied protections: some commands explicitly call `enforce_rbac`/`enforce_site_scope`; others validate a session and then call a service. This does not prove a vulnerability by itself, but it means authorization boundaries need a complete, tested inventory.
+
+**Required:** for each API/IPC operation, record required role, hierarchy scope, resource scope, audit event, and response. Enforce policy at a trusted backend/service boundary. Test unauthorized roles, cross-site access, IDOR cases, privilege escalation, and direct invocation that bypasses the UI.
+
+### High — CI dependency resolution is not reproducible
+
+The workflow uses `npm ci || npm install` and `cargo test --locked || cargo test`. These fallbacks allow a failed locked/reproducible install or test to continue using a different dependency resolution.
+
+**Required:** fail closed on lockfile-based installation and tests. Ensure the Rust lockfile is checked in (it is not listed in this tree) and use only `npm ci` for `src-ui`. If the root React app is retained, add its lockfile and dedicated CI checks.
+
+### High — Workflow supply-chain and release controls
+
+[`build-release.yml`](https://github.com/zarishhealth/zarishhealth/blob/9d34cc29914b901e1559b5a0f7c5328a46f27f1e/.github/workflows/build-release.yml) uses major-version action tags rather than immutable commit SHAs, does not declare least-privilege permissions for all jobs, and emits artifacts with `if-no-files-found: warn`. No signing, notarization, artifact provenance, SBOM, or vulnerability scan is visible.
+
+**Required:** pin third-party actions to reviewed full commit SHAs; set default workflow permissions to read-only and elevate narrowly per job; make required artifacts fail the job if missing; separate pull-request verification from release publishing; add dependency/security scanning and release artifact integrity checks. For actual public distribution, add platform signing/notarization and a controlled release approval process.
+
+### High — Release pipeline is not release assurance
+
+The workflow builds Linux, Windows, macOS, Android, and iOS targets, but a successful build is not sufficient release readiness. The inspected workflow does not demonstrate app-store signing, Android signing, Apple code signing/notarization, upgrade testing, installer validation, or release smoke tests. The iOS job uses an ad-hoc export method; that is not a general production distribution configuration.
+
+**Required:** define supported platforms and distribution channels for the first release. Add per-platform signing and verification, upgrade/uninstall tests, install/launch smoke tests, crash reporting policy, and a release checklist. If signing is not possible within the $0 budget, state which platforms can be safely distributed without it and defer the rest.
+
+### High — Clinical interoperability and safety claims need validation
+
+The project describes FHIR R5 and transaction bundles. The sync worker normalizes non-FHIR domain payloads into `Basic` resources and sends bundles to an upstream endpoint. The inspected tests verify selected JSON structure, but not conformance against an authoritative R5 implementation guide, a real FHIR server, or clinical workflow safety.
+
+**Required:** establish the exact FHIR implementation guide/profile, validate resources and bundles against it, test server transaction responses and partial failures, define retry/idempotency behavior, and document clinical conflict resolution. Treat clinical calculations, alerts, and medication workflows as safety-sensitive and require clinical review.
+
+### Medium — Document and registry drift
+
+There are duplicate architecture documents, hashed filenames, absent root-level documentation, and differences between “30 MFEs,” shell counting, and the manifest/source inventory. The AI Studio prompts assume all specification files are loaded at root.
+
+**Required:** establish canonical docs under a stable documentation directory; remove duplicate/stale versions; add a version/date/owner to each spec; correct relative links; generate module counts from the actual source/manifest and validate them in CI.
+
+### Medium — Performance and usability targets are unverified
+
+Targets such as `< 40MB` idle RAM, `< 35MB` installers, `< 2 seconds` cold start, and `< 15ms` search are specified but no benchmark harness or results are present in the inventory.
+
+**Required:** add reproducible benchmarks with representative data volumes and target devices; use CI thresholds where practical; publish results and methodology. Do not market the targets as achieved until measured.
+
+### Medium — Privacy, legal, and operations artifacts are absent
+
+The repository has no visible privacy notice, data retention/export/deletion policy, threat model, incident response procedure, key recovery process, data-processing agreements, clinical validation record, or jurisdiction-specific deployment decision.
+
+**Required:** assign owners and create these artifacts before handling real patient data. HIPAA/GDPR alignment cannot be established from code alone.
+
+### Low/Medium — Repository maintainability and governance
+
+The repository has a single visible workflow and no tracked Dependabot, CodeQL, security policy, contribution guide, ownership rules, or release checklist. `.gitignore` does not visibly include Rust `target/` and platform-generated build artifacts.
+
+**Required:** add minimal repository controls, confirm build products and database/archive files cannot be committed accidentally, and require review for security-sensitive changes.
+
+---
+
+## 5. Remediation Plan: Production and Go-Live
+
+### Phase 1 — Immediate hardening and scope lock
+
+1. **Decide the product boundary.** Confirm whether the supported product is `src-ui` in Tauri, the root AI Studio React app, or both. Remove or isolate unused scaffolding.
+2. **Stop making unverified security claims.** Correct the README/specs/walkthrough statements about SQLCipher, keyring sessions, OPFS persistence, and compliance until proven.
+3. **Resolve local PHI storage.** Implement and verify database-at-rest protection; define and constrain OPFS cache contents; test logout, shared devices, and recovery.
+4. **Complete an authorization matrix.** Inventory every IPC/HTTP endpoint and test role, site, hierarchy, and resource boundaries without relying on frontend visibility.
+5. **Harden auth.** Set an approved PIN/password policy, add throttling/lockout or equivalent controls, handle session expiration/revocation consistently, and document account recovery.
+6. **Fix CI determinism.** Remove install/test fallbacks, add/check in lockfiles, set least-privilege permissions, pin actions, and fail when expected artifacts are missing.
+7. **Protect secrets and sample data.** Confirm the repo contains no real PHI or working credentials. Replace realistic sample credentials with obviously non-production fixtures and ensure they cannot ship as production seed data.
+8. **Set a no-real-PHI gate.** Do not pilot with actual patient data until encryption, authorization, privacy, audit, backup, and recovery criteria pass.
+
+### Phase 2 — Feature adoption and verification
+
+1. **Create a canonical product specification.** Reconcile `walkthrough.md`, PRD, architecture, blueprint, tech stack, module catalog, implementation, and manifest.
+2. **Validate FHIR R5 interoperability.** Add conformance validation, integration tests against a test FHIR server, idempotency/retry handling, and documented sync conflict semantics.
+3. **Test end-to-end workflows.** Extend the existing Rust workflow test to cover role denials, site boundaries, DB migrations/upgrades, sync partial failure, backup recovery, and audit verification.
+4. **Add frontend quality gates.** Add unit/component tests for routing, auth transitions, forms, offline writes, accessibility, localization, and MFE lifecycle/unmount behavior.
+5. **Measure NFRs.** Add benchmarks for cold start, idle memory, installer size, cache behavior, and search at representative 50,000+ record scale.
+6. **Add security checks.** Include dependency scanning, secret scanning, static analysis, and SBOM generation; review all CI action dependencies and release artifacts.
+7. **Complete operational policies.** Publish privacy/data-handling, retention, incident response, backup/restore, key recovery, and support procedures. Obtain clinical, privacy, and legal reviews relevant to the deployment jurisdiction.
+
+### Phase 3 — Automation, release, and go-live
+
+1. **Start with one controlled pilot site** using synthetic data, limited users, and an explicit rollback plan.
+2. **Run acceptance tests with clinicians and field staff.** Validate offline workflows, conflict review, medication/inventory flows, language/accessibility needs, and device-loss procedures.
+3. **Perform disaster-recovery exercises.** Restore backups on a clean device, verify integrity, confirm credentials/key recovery, and record recovery time and data-loss bounds.
+4. **Release only signed, verified artifacts.** Add platform signing/notarization as applicable, checksums, provenance, a draft-to-approved release gate, and installation/upgrade smoke tests.
+5. **Roll out gradually.** Use staged site enrollment, monitor crash/build/sync/audit health, and maintain a tested rollback path.
+6. **Establish ongoing governance.** Assign owners for security fixes, dependencies, FHIR profiles, privacy requests, data retention, and clinical change approvals.
+
+### Recommended CI and local verification commands
+
+The following are proposed gates; they have **not** been run as part of this review:
+
+```bash
+cd src-ui
+npm ci
+npm run typecheck
+npm run build
+
+cd ../src-tauri
+cargo fmt --check
+cargo clippy --locked --all-targets --all-features -- -D warnings
+cargo test --locked
+```
+
+For a production gate, add explicit tests for the root React app only if it is retained as a supported product.
+
+---
+
+## 6. Automation Scripts and GitHub Actions Guidance
+
+Before relying on the release workflow, configure repository/org Actions settings to restrict allowed actions and set a read-only token default. The `publish-release` job already requests `contents: write`; keep that permission confined to the publishing job and avoid giving it to build/test jobs. Do not use a read-only token to attempt organization or repository setting changes; this review did not inspect the active token’s scopes or the organization’s SAML/2FA/base permissions.
+
+Official Actions security guidance from web research:
+
+Here are the current official GitHub Actions security hardening recommendations focusing on workflow permissions, third-party action pinning, and dependency installation reproducibility:
+
+### 1. Workflow Permissions (Principle of Least Privilege)
+- **Set GITHUB_TOKEN to read-only by default**: The default permissions for the `GITHUB_TOKEN` should be restricted to the minimum required, typically "read" for repository contents. Escalate permissions (e.g., to "write") only on a per-job basis if absolutely necessary[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/)[[2]](https://docs.github.com/en/actions/reference/security/secure-use)[[3]](https://learn.github.com/product-guides/github-actions/get-started/establish-github-actions-governance-strategy).
+- **Define permissions at the job level whenever possible**: Avoid setting broad workflow-level permissions; limit scope for each job, and only grant what is required.
+- **Block workflows from approving or merging pull requests**: Do not allow Actions to approve their own PRs, which could otherwise circumvent code review processes.
+- **Avoid using risky triggers**: For example, avoid or limit use of `pull_request_target`, which runs workflows in the context of the target repository with potentially elevated privileges—especially in public repositories[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/).
+
+### 2. Third-party Action Pinning
+- **Always pin actions to a full commit SHA**: Instead of using version tags (such as `@v2` or `@latest`), pin actions in your workflow to an exact commit SHA to ensure immutability and to protect against supply chain attacks via compromised or retagged releases[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/)[[4]](https://cheatsheetseries.owasp.org/cheatsheets/GitHub_Actions_Security_Cheat_Sheet.html)[[3]](https://learn.github.com/product-guides/github-actions/get-started/establish-github-actions-governance-strategy)[[5]](https://safeguard.sh/resources/blog/github-actions-security-hardening).
+- **Use workflow lockfiles**: For advanced hardening, generate lockfiles for your workflows that pin every action to a verified commit[[6]](https://docs.github.com/en/actions/how-tos/secure-your-work).
+- **Restrict allowable actions**: Use organization allowlists or approve lists to control which external actions can be used (e.g., only actions from trusted sources)[[3]](https://learn.github.com/product-guides/github-actions/get-started/establish-github-actions-governance-strategy).
+
+### 3. Dependency Installation Reproducibility
+- **Generate lockfiles for internal and external dependencies**: Always ensure your language and package manager dependencies are pinned using lockfiles (such as `package-lock.json` for npm, `Pipfile.lock`/`requirements.txt` for Python, or similar). This guarantees that dependency resolution is reproducible in each workflow run.
+- **Keep lockfiles and pinned dependencies up-to-date**: Use automated tools (such as Dependabot) to routinely update dependency pins, including workflow action SHAs and package manager lockfiles, thereby reducing the window for vulnerabilities from outdated packages or actions[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/).
+- **Verify artifact provenance**: Use artifact attestations and signed artifacts to verify that produced build outputs are expected and unaltered[[6]](https://docs.github.com/en/actions/how-tos/secure-your-work).
+
+### Additional Best Practices
+- **OIDC for external authentication**: Use OpenID Connect to issue short-lived credentials to workflows, replacing long-lived secrets[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/).
+- **Review and scan workflows**: Use tools like CodeQL to statically analyze workflow files for common security pitfalls.
+- **Harden runner environments**: Restrict egress, review runner logs, and regularly sanitize self-hosted runners as appropriate[[4]](https://cheatsheetseries.owasp.org/cheatsheets/GitHub_Actions_Security_Cheat_Sheet.html).
+
+For further details and the latest recommendations, refer to [GitHub Docs Security for Actions](https://docs.github.com/en/actions/security-guides/security-hardening-your-deployments), and incorporate these guidelines as a baseline for CI/CD security[[1]](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/)[[6]](https://docs.github.com/en/actions/how-tos/secure-your-work)[[4]](https://cheatsheetseries.owasp.org/cheatsheets/GitHub_Actions_Security_Cheat_Sheet.html).
+
+---
+
+1. [Securing GitHub Actions Workflows - learn.github.com](https://learn.github.com/well-architected/library/application-security/recommendations/actions-security/)
+2. [Secure use reference - GitHub Docs](https://docs.github.com/en/actions/reference/security/secure-use)
+3. [GitHub Learn - learn.github.com](https://learn.github.com/product-guides/github-actions/get-started/establish-github-actions-governance-strategy)
+4. [GitHub Actions Security - OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/GitHub_Actions_Security_Cheat_Sheet.html)
+5. [GitHub Actions Security Hardening Guide (2026) - safeguard.sh](https://safeguard.sh/resources/blog/github-actions-security-hardening)
+6. [Security for GitHub Actions](https://docs.github.com/en/actions/how-tos/secure-your-work)
+
+---
+
+**Go-live decision:** do not use this repository with real patient information until local database encryption is implemented and verified, OPFS/cache handling is approved, backend authorization has complete negative tests, and the release process produces verified platform-specific artifacts.

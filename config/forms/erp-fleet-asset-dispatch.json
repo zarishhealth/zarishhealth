@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-fleet-asset-dispatch.json",
+  "title": "Ambulance Dispatch, Fuel & Biomedical Asset Check",
+  "x-zh-form": {
+    "formId": "zh-form-erp-fleet-asset-dispatch",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-fleet",
+    "labels": {
+      "en": "Ambulance Dispatch & Biomedical Readiness",
+      "bn": "অ্যাম্বুলেন্স ডিসপ্যাচ ও মেডিকেল যন্ত্রপাতি যাচাই"
+    }
+  },
+  "type": "object",
+  "required": [
+    "vehicle_plate",
+    "mission_type",
+    "odometer_start_km",
+    "destination_facility",
+    "oxygen_cylinder_ready"
+  ],
+  "properties": {
+    "vehicle_plate": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 32,
+      "x-zh-labels": { "en": "Ambulance / Field Vehicle Plate Number", "bn": "অ্যাম্বুলেন্স / গাড়ির নম্বর" }
+    },
+    "mission_type": {
+      "type": "string",
+      "enum": ["EMERGENCY_OBSTETRIC_REFERRAL", "TRAUMA_MEDICAL_REFERRAL", "COLD_CHAIN_SUPPLY_RUN", "MOBILE_OUTREACH_TEAM"],
+      "x-zh-labels": { "en": "Dispatch Mission Type", "bn": "যাত্রার উদ্দেশ্য" },
+      "x-zh-options": {
+        "EMERGENCY_OBSTETRIC_REFERRAL": { "en": "Emergency Obstetric (EmONC) Referral", "bn": "জরুরি প্রসূতি রেফারেল" },
+        "TRAUMA_MEDICAL_REFERRAL": { "en": "Emergency Medical / Trauma Referral", "bn": "জরুরি মেডিকেল রেফারেল" },
+        "COLD_CHAIN_SUPPLY_RUN": { "en": "Cold Chain Vaccine / Stock Transfer", "bn": "কোল্ড চেইন স্টক পরিবহন" },
+        "MOBILE_OUTREACH_TEAM": { "en": "Camp Mobile Outreach Clinic Team", "bn": "মোবাইল আউটরিচ টিম" }
+      }
+    },
+    "odometer_start_km": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000000,
+      "x-zh-unit": "km",
+      "x-zh-labels": { "en": "Starting Odometer Reading (km)", "bn": "শুরুর ওডোমিটার রিডিং (কিমি)" }
+    },
+    "odometer_end_km": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000000,
+      "x-zh-unit": "km",
+      "x-zh-labels": { "en": "Ending Odometer Reading (km)", "bn": "শেষ ওডোমিটার রিডিং (কিমি)" }
+    },
+    "distance_traveled_km": {
+      "type": "integer",
+      "readOnly": true,
+      "x-zh-unit": "km",
+      "x-zh-labels": { "en": "Computed Distance Traveled (km — Auto)", "bn": "মোট অতিক্রান্ত দূরত্ব (কিমি)" }
+    },
+    "destination_facility": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 140,
+      "x-zh-labels": { "en": "Destination Hospital / Camp / Warehouse", "bn": "গন্তব্য হাসপাতাল / ক্যাম্প" }
+    },
+    "oxygen_cylinder_ready": {
+      "type": "boolean",
+      "default": true,
+      "x-zh-labels": { "en": "Onboard Oxygen Cylinder & Pulse Oximeter Calibrated/Ready?", "bn": "অক্সিজেন সিলিন্ডার ও পালস অক্সিমিটার প্রস্তুত আছে কি?" }
+    }
+  },
+  "x-zh-calculations": [
+    {
+      "targetField": "distance_traveled_km",
+      "formula": "odometer_end_km >= odometer_start_km ? odometer_end_km - odometer_start_km : 0",
+      "dependsOn": ["odometer_start_km", "odometer_end_km"]
+    }
+  ]
+}

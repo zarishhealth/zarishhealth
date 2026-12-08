@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/anc-maternal-visit.json",
+  "title": "Antenatal Care (ANC) Maternal Visit",
+  "x-zh-form": {
+    "formId": "zh-form-anc-maternal-visit",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Encounter",
+    "targetMfe": "zh-mfe-care-programs",
+    "labels": {
+      "en": "Antenatal Care (ANC) Maternal Visit",
+      "bn": "গর্ভকালীন সেবা (ANC) পরিদর্শন"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "gestation", "labels": { "en": "Gestational Profile & WHO 8-Contact Schedule", "bn": "গর্ভকালীন সময় ও ভিজিট তথ্য" } },
+    { "id": "exam", "labels": { "en": "Obstetric Exam & Pre-eclampsia Screen", "bn": "প্রসূতি পরীক্ষা ও ঝুঁকি যাচাই" } }
+  ],
+  "type": "object",
+  "required": [
+    "anc_contact_number",
+    "lmp_date",
+    "gestational_age_weeks",
+    "systolic_bp_mmhg",
+    "fetal_heart_rate_bpm",
+    "danger_signs_present"
+  ],
+  "properties": {
+    "anc_contact_number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 12,
+      "x-zh-section": "gestation",
+      "x-zh-labels": { "en": "ANC Contact Number (WHO 8-Contact Model)", "bn": "এএনসি (ANC) ভিজিট নম্বর" }
+    },
+    "lmp_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "gestation",
+      "x-zh-labels": { "en": "Last Menstrual Period (LMP)", "bn": "শেষ মাসিকের তারিখ (LMP)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "8665-2", "display": "Last menstrual period start date" }
+    },
+    "edd_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "gestation",
+      "x-zh-labels": { "en": "Estimated Date of Delivery (EDD)", "bn": "সম্ভাব্য প্রসবের তারিখ (EDD)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "11778-8", "display": "Delivery date Estimated" }
+    },
+    "gestational_age_weeks": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 44,
+      "x-zh-section": "gestation",
+      "x-zh-unit": "wk",
+      "x-zh-labels": { "en": "Gestational Age (Weeks)", "bn": "গর্ভকাল (সপ্তাহ)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "18185-9", "display": "Gestational age" }
+    },
+    "fundal_height_cm": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 48,
+      "x-zh-section": "exam",
+      "x-zh-unit": "cm",
+      "x-zh-labels": { "en": "Symphysis-Fundal Height (cm)", "bn": "ফান্ডাল উচ্চতা (সেমি)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "11881-0", "display": "Uterus Fundal height Tape measure" }
+    },
+    "fetal_heart_rate_bpm": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 220,
+      "x-zh-section": "exam",
+      "x-zh-unit": "/min",
+      "x-zh-alertThresholds": { "criticalLow": 110, "high": 160, "criticalHigh": 180 },
+      "x-zh-labels": { "en": "Fetal Heart Rate (bpm)", "bn": "ভ্রূণের হৃৎস্পন্দন (bpm)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "55283-6", "display": "Fetal Heart rate" }
+    },
+    "systolic_bp_mmhg": {
+      "type": "integer",
+      "minimum": 60,
+      "maximum": 250,
+      "x-zh-section": "exam",
+      "x-zh-unit": "mm[Hg]",
+      "x-zh-alertThresholds": { "high": 140, "criticalHigh": 160 },
+      "x-zh-labels": { "en": "Maternal Systolic BP (mmHg)", "bn": "মায়ের সিস্টোলিক রক্তচাপ (mmHg)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "8480-6", "display": "Systolic blood pressure" }
+    },
+    "urine_protein_dipstick": {
+      "type": "string",
+      "enum": ["NEGATIVE", "TRACE", "PLUS_1", "PLUS_2_OR_MORE"],
+      "x-zh-section": "exam",
+      "x-zh-labels": { "en": "Urine Protein Dipstick (Pre-eclampsia Screen)", "bn": "প্রস্রাবে প্রোটিন পরীক্ষা" },
+      "x-zh-options": {
+        "NEGATIVE": { "en": "Negative", "bn": "নেগেটিভ" },
+        "TRACE": { "en": "Trace", "bn": "সামান্য (Trace)" },
+        "PLUS_1": { "en": "+1 Proteinuria", "bn": "+১ প্রোটিন" },
+        "PLUS_2_OR_MORE": { "en": "+2 or higher (Suspected Pre-eclampsia JA24)", "bn": "+২ বা বেশি (প্রি-এক্লাম্পসিয়া ঝুঁকি)" }
+      }
+    },
+    "ifa_tablets_dispensed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 90,
+      "default": 30,
+      "x-zh-section": "exam",
+      "x-zh-labels": { "en": "Iron-Folic Acid (IFA) Tablets Dispensed", "bn": "আয়রন-ফলিক অ্যাসিড ট্যাবলেট বিতরণ" }
+    },
+    "danger_signs_present": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-section": "exam",
+      "x-zh-labels": { "en": "Obstetric Danger Signs Present (Bleeding, Visual Changes, Severe Headache)?", "bn": "গর্ভকালীন কোনো বিপদ চিহ্ন আছে কি?" }
+    },
+    "emergency_bemonc_referral": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-section": "exam",
+      "x-zh-labels": { "en": "Urgent EmONC / Maternity Hospital Referral Triggered?", "bn": "জরুরি প্রসূতি হাসপাতালে রেফারেল পাঠানো হয়েছে কি?" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "emergency_bemonc_referral",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "danger_signs_present",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

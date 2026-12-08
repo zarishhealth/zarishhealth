@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-purchase-requisition.json",
+  "title": "Humanitarian Purchase Requisition & Grant Pre-Check",
+  "x-zh-form": {
+    "formId": "zh-form-erp-purchase-requisition",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-procurement",
+    "labels": {
+      "en": "Purchase Requisition & Grant Budget Pre-Check",
+      "bn": "ক্রয় অনুরোধ (PR) ও অনুদান বাজেট যাচাই"
+    }
+  },
+  "type": "object",
+  "required": [
+    "grant_budget_code",
+    "item_description",
+    "quantity_requested",
+    "estimated_unit_cost",
+    "currency",
+    "urgency_level"
+  ],
+  "properties": {
+    "grant_budget_code": {
+      "type": "string",
+      "enum": ["GRANT-ECHO-BD-2026:MED-01", "GRANT-ECHO-BD-2026:LOG-02", "GRANT-FCDO-BD-2026:PHC-01", "GRANT-UNICEF-NUT-2026:RUTF"],
+      "x-zh-labels": { "en": "Donor Grant & Restricted Budget Line", "bn": "দাতা অনুদান ও বাজেট কোড" },
+      "x-zh-options": {
+        "GRANT-ECHO-BD-2026:MED-01": { "en": "ECHO-2026 — Essential Medicines & Consumables", "bn": "ECHO — জরুরি ওষুধ ও সামগ্রী" },
+        "GRANT-ECHO-BD-2026:LOG-02": { "en": "ECHO-2026 — Cold Chain & Supply Logistics", "bn": "ECHO — কোল্ড চেইন ও লজিস্টিকস" },
+        "GRANT-FCDO-BD-2026:PHC-01": { "en": "FCDO-2026 — Host Community Primary Care", "bn": "FCDO — হোস্ট কমিউনিটি প্রাথমিক স্বাস্থ্য" },
+        "GRANT-UNICEF-NUT-2026:RUTF": { "en": "UNICEF-2026 — CMAM Nutrition Supplies", "bn": "UNICEF — পুষ্টি সামগ্রী" }
+      }
+    },
+    "item_description": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 240,
+      "x-zh-labels": { "en": "Goods / Service Specification", "bn": "পণ্য বা সেবার বিবরণ" }
+    },
+    "quantity_requested": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 500000,
+      "x-zh-labels": { "en": "Requested Quantity", "bn": "অনুরোধকৃত পরিমাণ" }
+    },
+    "estimated_unit_cost": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000000,
+      "x-zh-labels": { "en": "Estimated Unit Price", "bn": "সম্ভাব্য একক মূল্য" }
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["BDT", "USD", "EUR"],
+      "default": "BDT",
+      "x-zh-labels": { "en": "Currency", "bn": "মুদ্রা" }
+    },
+    "estimated_total_amount": {
+      "type": "number",
+      "readOnly": true,
+      "x-zh-labels": { "en": "Computed Total Requisition Cost (Auto)", "bn": "মোট সম্ভাব্য ব্যয় (স্বয়ংক্রিয়)" }
+    },
+    "urgency_level": {
+      "type": "string",
+      "enum": ["STANDARD_TENDER", "URGENT_RFQ", "EMERGENCY_WAIVER"],
+      "x-zh-labels": { "en": "Procurement Channel / Urgency", "bn": "ক্রয়ের জরুরিতা" },
+      "x-zh-options": {
+        "STANDARD_TENDER": { "en": "Standard 3-Quote Competitive RFQ", "bn": "সাধারণ ৩-কোটেশন RFQ" },
+        "URGENT_RFQ": { "en": "Urgent Stockout Replenishment (< 72h)", "bn": "জরুরি স্টক পুনঃপূরণ" },
+        "EMERGENCY_WAIVER": { "en": "Outbreak Emergency Single-Source Waiver", "bn": "জরুরি প্রাদুর্ভাব ওয়েভার" }
+      }
+    },
+    "waiver_justification": {
+      "type": "string",
+      "maxLength": 400,
+      "x-zh-labels": { "en": "Emergency Waiver Justification (Required for Audit)", "bn": "জরুরি ওয়েভারের যৌক্তিকতা" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "waiver_justification",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "urgency_level",
+        "operator": "EQ",
+        "value": "EMERGENCY_WAIVER"
+      }
+    }
+  ],
+  "x-zh-calculations": [
+    {
+      "targetField": "estimated_total_amount",
+      "formula": "round(quantity_requested * estimated_unit_cost, 2)",
+      "dependsOn": ["quantity_requested", "estimated_unit_cost"]
+    }
+  ]
+}

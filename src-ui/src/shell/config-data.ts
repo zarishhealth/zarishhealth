@@ -1,8 +1,12 @@
+import deploymentProfilesRaw from '../../../config/deployment-profiles.json';
+import featureFlagsRaw from '../../../config/feature-flags.json';
+import formManifestRaw from '../../../config/forms/manifest.json';
+import bdGeoHierarchyRaw from '../../../config/geo/bd-cpi-rohingya-hierarchy.json';
 import hierarchySeedRaw from '../../../config/hierarchy.seed.json';
 import importmapRaw from '../../../config/importmap.json';
-import clinicalTriageRaw from '../../../config/forms/clinical-triage.json';
-import vitalsCaptureRaw from '../../../config/forms/vitals-capture.json';
-import householdAssessmentRaw from '../../../config/forms/household-assessment.json';
+import rbacPoliciesRaw from '../../../config/rbac-policies.seed.json';
+import terminologyPackRaw from '../../../config/terminology/icd11-snomed-loinc.json';
+import type { ZarishApiClient } from './api-client';
 import type { ZarishFormSchema } from './form-renderer';
 import type {
   ActiveHierarchyContext,
@@ -15,13 +19,116 @@ import type {
   SiteNode,
 } from './types';
 
-export const BUNDLED_IMPORTMAP: ImportMapManifest = importmapRaw as unknown as ImportMapManifest;
+export interface GeoHierarchyNode {
+  uuid: string;
+  name: string;
+  description: string;
+  level_id: string;
+  parent_level_id: string | null;
+  child_level_id: string | null;
+  path: string;
+  url: string | null;
+  mapping: string | null;
+  reference: string | null;
+}
 
-export const BUNDLED_FORMS: ZarishFormSchema[] = [
-  clinicalTriageRaw as unknown as ZarishFormSchema,
-  vitalsCaptureRaw as unknown as ZarishFormSchema,
-  householdAssessmentRaw as unknown as ZarishFormSchema,
-];
+export interface DeploymentProfileSpec {
+  profileId: string;
+  organizationName: string;
+  countryIso: string;
+  scaleMode: string;
+  description: string;
+  enabledTiers: string[];
+  geoAdminDepth: number;
+  enableCampSubhierarchy: boolean;
+  siteEquivalenceLevel: string;
+  defaultSiteUid: string;
+}
+
+export interface FormManifestEntry {
+  uuid: string;
+  formId: string;
+  file: string;
+  domain: string;
+  targetMfe: string;
+  fhirResourceType: string;
+  name: string;
+  description: string;
+  level_id: string;
+  parent_level_id: string | null;
+  child_level_id: string | null;
+  path: string;
+  url: string;
+  mapping: string;
+  reference: string;
+}
+
+export const BUNDLED_IMPORTMAP: ImportMapManifest = importmapRaw as unknown as ImportMapManifest;
+export const BUNDLED_FEATURE_FLAGS = featureFlagsRaw;
+export const BUNDLED_RBAC_POLICIES = rbacPoliciesRaw;
+export const BUNDLED_TERMINOLOGY_PACK = terminologyPackRaw;
+export const BUNDLED_FORM_MANIFEST = formManifestRaw as unknown as {
+  version: string;
+  columns: string[];
+  forms: FormManifestEntry[];
+};
+export const BUNDLED_DEPLOYMENT_PROFILES = deploymentProfilesRaw as unknown as {
+  version: string;
+  activeProfileId: string;
+  profiles: DeploymentProfileSpec[];
+};
+export const BUNDLED_GEO_NODES: GeoHierarchyNode[] = (
+  bdGeoHierarchyRaw as unknown as { nodes: GeoHierarchyNode[] }
+).nodes;
+
+const formModules = import.meta.glob('../../../config/forms/*.json', {
+  eager: true,
+  import: 'default',
+}) as Record<string, unknown>;
+
+const formsByFile = new Map<string, ZarishFormSchema>();
+for (const [modulePath, mod] of Object.entries(formModules)) {
+  const filename = modulePath.split('/').pop() ?? '';
+  if (filename === 'manifest.json') {
+    continue;
+  }
+  const candidate = mod as Partial<ZarishFormSchema>;
+  if (candidate && candidate['x-zh-form']?.formId && candidate.properties) {
+    formsByFile.set(filename, candidate as ZarishFormSchema);
+  }
+}
+
+export const BUNDLED_FORMS: ZarishFormSchema[] = BUNDLED_FORM_MANIFEST.forms
+  .map((entry) => formsByFile.get(entry.file))
+  .filter((schema): schema is ZarishFormSchema => schema !== undefined);
+
+export function getBundledFormById(formId: string): ZarishFormSchema | undefined {
+  return BUNDLED_FORMS.find((s) => s['x-zh-form'].formId === formId);
+}
+
+/**
+ * Resolves the latest published JSON Form Schema from local encrypted `zarish.db`,
+ * falling back cleanly to the bundled `config/forms/*.json` schema when offline.
+ */
+export async function resolveLiveFormSchema(
+  apiClient: ZarishApiClient,
+  formId: string,
+): Promise<ZarishFormSchema | undefined> {
+  try {
+    const remote = await apiClient.listFormSchemas();
+    for (const rec of remote) {
+      if (rec.form_id === formId) {
+        const parsed = JSON.parse(rec.schema_json) as ZarishFormSchema;
+        if (parsed['x-zh-form']?.formId && parsed.properties) {
+          return parsed;
+        }
+      }
+    }
+  } catch {
+    // Offline fallback uses bundled schema
+  }
+  return getBundledFormById(formId);
+}
 
 interface SeedHierarchyFile {
   organization: OrganizationNode;

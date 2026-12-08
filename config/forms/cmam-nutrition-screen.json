@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/cmam-nutrition-screen.json",
+  "title": "CMAM Acute Malnutrition & RUTF Screening",
+  "x-zh-form": {
+    "formId": "zh-form-cmam-nutrition-screen",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Observation",
+    "targetMfe": "zh-mfe-care-programs",
+    "labels": {
+      "en": "CMAM Acute Malnutrition & RUTF Screening",
+      "bn": "তীব্র অপুষ্টি (CMAM) ও RUTF স্ক্রিনিং"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "anthro", "labels": { "en": "Anthropometry & Edema (6–59 Months)", "bn": "শারীরিক পরিমাপ ও ইডিমা (৬-৫৯ মাস)" } },
+    { "id": "rutf", "labels": { "en": "CMAM Admission & Weekly RUTF Dosing", "bn": "ভর্তি ও সাপ্তাহিক RUTF ডোজ" } }
+  ],
+  "type": "object",
+  "required": [
+    "child_weight_kg",
+    "muac_mm",
+    "bilateral_edema_grade",
+    "appetite_test_result",
+    "cmam_program_arm"
+  ],
+  "properties": {
+    "child_weight_kg": {
+      "type": "number",
+      "minimum": 2.0,
+      "maximum": 25.0,
+      "x-zh-section": "anthro",
+      "x-zh-unit": "kg",
+      "x-zh-labels": { "en": "Child Weight (kg)", "bn": "শিশুর ওজন (কেজি)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "29463-7", "display": "Body weight" }
+    },
+    "muac_mm": {
+      "type": "integer",
+      "minimum": 70,
+      "maximum": 220,
+      "x-zh-section": "anthro",
+      "x-zh-unit": "mm",
+      "x-zh-alertThresholds": { "criticalLow": 115, "low": 125 },
+      "x-zh-labels": { "en": "MUAC Measurement (mm — <115 SAM, 115–124 MAM)", "bn": "MUAC পরিমাপ (মিমি — <১১৫ SAM)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "56072-2", "display": "Circumference Mid upper arm" }
+    },
+    "bilateral_edema_grade": {
+      "type": "string",
+      "enum": ["NONE", "GRADE_1", "GRADE_2", "GRADE_3"],
+      "x-zh-section": "anthro",
+      "x-zh-labels": { "en": "Bilateral Pitting Edema Grade", "bn": "ইডিমার মাত্রা" },
+      "x-zh-options": {
+        "NONE": { "en": "None (0)", "bn": "নেই" },
+        "GRADE_1": { "en": "+ Mild (Both feet)", "bn": "+ মৃদু (দুই পায়ে)" },
+        "GRADE_2": { "en": "++ Moderate (Feet + Lower legs)", "bn": "++ মাঝারি" },
+        "GRADE_3": { "en": "+++ Severe (Generalized — Inpatient SC Referral)", "bn": "+++ তীব্র (জরুরি ভর্তি)" }
+      }
+    },
+    "appetite_test_result": {
+      "type": "string",
+      "enum": ["PASSED", "FAILED"],
+      "x-zh-section": "rutf",
+      "x-zh-labels": { "en": "RUTF Appetite Test Result", "bn": "RUTF খাওয়ার রুচি পরীক্ষা" },
+      "x-zh-options": {
+        "PASSED": { "en": "Passed (Eligible for Outpatient OTP)", "bn": "উত্তীর্ণ (বহির্বিভাগ OTP)" },
+        "FAILED": { "en": "Failed (Refer to Stabilization Center)", "bn": "অনুত্তীর্ণ (স্ট্যাবিলাইজেশন সেন্টার)" }
+      }
+    },
+    "cmam_program_arm": {
+      "type": "string",
+      "enum": ["OTP_SAM", "TSFP_MAM", "STABILIZATION_CENTER", "NOT_MALNOURISHED"],
+      "x-zh-section": "rutf",
+      "x-zh-labels": { "en": "Assigned CMAM Care Arm (ICD-11 5B51)", "bn": "নির্ধারিত পুষ্টি কর্মসূচি" },
+      "x-zh-options": {
+        "OTP_SAM": { "en": "OTP — Outpatient Therapeutic Program (SAM)", "bn": "OTP — তীব্র অপুষ্টি চিকিৎসা" },
+        "TSFP_MAM": { "en": "TSFP — Targeted Supplementary Feeding (MAM)", "bn": "TSFP — মাঝারি অপুষ্টি সহায়তা" },
+        "STABILIZATION_CENTER": { "en": "Inpatient Stabilization Center (Complicated SAM)", "bn": "স্ট্যাবিলাইজেশন সেন্টার" },
+        "NOT_MALNOURISHED": { "en": "Normal Nutritional Status", "bn": "স্বাভাবিক পুষ্টি অবস্থা" }
+      },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "5B51", "display": "Wasting in infants and children" }
+    },
+    "rutf_weekly_sachets": {
+      "type": "integer",
+      "readOnly": true,
+      "x-zh-section": "rutf",
+      "x-zh-unit": "{sachets}",
+      "x-zh-labels": { "en": "Calculated Weekly RUTF 92g Sachets (Auto)", "bn": "সাপ্তাহিক RUTF স্যাশেট সংখ্যা (স্বয়ংক্রিয়)" }
+    },
+    "stabilization_referral_reason": {
+      "type": "string",
+      "maxLength": 300,
+      "x-zh-section": "rutf",
+      "x-zh-labels": { "en": "Inpatient Stabilization Referral Clinical Justification", "bn": "স্ট্যাবিলাইজেশন সেন্টারে রেফারেলের কারণ" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "stabilization_referral_reason",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "appetite_test_result",
+        "operator": "EQ",
+        "value": "FAILED"
+      }
+    }
+  ],
+  "x-zh-calculations": [
+    {
+      "targetField": "rutf_weekly_sachets",
+      "formula": "round(child_weight_kg * 2.5, 0)",
+      "dependsOn": ["child_weight_kg"]
+    }
+  ]
+}

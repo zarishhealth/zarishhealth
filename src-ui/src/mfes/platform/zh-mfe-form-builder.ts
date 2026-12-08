@@ -17,11 +17,19 @@ const PALETTE: PaletteTemplate[] = [
   { kind: 'select', label: 'Dropdown Select', type: 'string' },
   { kind: 'boolean', label: 'Yes / No Toggle', type: 'boolean' },
   {
-    kind: 'icd10',
-    label: 'ICD-10 Terminology Search',
+    kind: 'icd11',
+    label: 'WHO ICD-11 MMS Lookup',
     type: 'string',
-    terminologySystem: 'http://hl7.org/fhir/sid/icd-10',
+    terminologySystem: 'http://id.who.int/icd/release/11/mms',
   },
+  {
+    kind: 'snomed',
+    label: 'SNOMED CT GPS Finding',
+    type: 'string',
+    terminologySystem: 'http://snomed.info/sct',
+  },
+  { kind: 'geo', label: 'Admin 0-5 / Camp Cascade', type: 'string' },
+  { kind: 'gs1', label: 'GS1 DataMatrix Scanner', type: 'string' },
 ];
 
 const bridge = createLifecycleBridge('zh-mfe-form-builder', async (container: HTMLElement, context: AppContext) => {
@@ -65,9 +73,7 @@ const bridge = createLifecycleBridge('zh-mfe-form-builder', async (container: HT
   panel.className = 'zh-panel';
 
   const headerControls = document.createElement('div');
-  headerControls.style.display = 'flex';
-  headerControls.style.flexWrap = 'wrap';
-  headerControls.style.gap = '8px';
+  headerControls.className = 'zh-toolbar-row';
 
   const select = document.createElement('select');
   select.className = 'zh-select zh-select-compact';
@@ -88,13 +94,12 @@ const bridge = createLifecycleBridge('zh-mfe-form-builder', async (container: HT
   panel.append(
     createPanelHeader(
       context.locale === 'bn' ? 'ড্র্যাগ-অ্যান্ড-ড্রপ ফর্ম নির্মাতা' : 'Visual Drag-and-Drop JSON Schema Builder',
-      'Drag widgets onto the canvas, reorder fields, configure bilingual labels, and preview live',
+      `${schemas.length} bilingual schemas loaded (EHR / ERP / NGO) — edit, preview live, and publish`,
       headerControls,
     ),
   );
 
   const statusBox = document.createElement('div');
-  statusBox.style.marginBottom = '12px';
 
   const dndLayout = document.createElement('div');
   dndLayout.className = 'zh-dnd-layout';
@@ -104,9 +109,7 @@ const bridge = createLifecycleBridge('zh-mfe-form-builder', async (container: HT
   paletteCol.innerHTML = `<strong class="zh-section-title">Field Palette</strong><span class="zh-meta-line">Drag onto canvas or click +</span>`;
 
   const workspaceCol = document.createElement('div');
-  workspaceCol.style.display = 'flex';
-  workspaceCol.style.flexDirection = 'column';
-  workspaceCol.style.gap = '16px';
+  workspaceCol.className = 'zh-stack-col';
 
   const canvasEl = document.createElement('div');
   canvasEl.className = 'zh-dnd-canvas';
@@ -133,9 +136,15 @@ const bridge = createLifecycleBridge('zh-mfe-form-builder', async (container: HT
     if (tpl.terminologySystem) {
       nextField['x-zh-terminology'] = {
         system: tpl.terminologySystem,
-        code: 'ICD-10',
-        display: 'ICD-10 Diagnosis Lookup',
+        code: 'dynamic',
+        display: `${tpl.label} Lookup`,
       };
+    }
+    if (tpl.kind === 'geo') {
+      nextField['x-zh-widget'] = 'geo-cascade';
+    }
+    if (tpl.kind === 'gs1') {
+      nextField['x-zh-widget'] = 'gs1-barcode';
     }
     if (tpl.kind === 'select') {
       nextField.enum = ['option_a', 'option_b'];

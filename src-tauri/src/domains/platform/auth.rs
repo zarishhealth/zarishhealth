@@ -59,6 +59,10 @@ pub struct OAuthTokenResponse {
     pub token_type: String,
 }
 
+pub const MIN_FIELD_SECRET_LEN: usize = 6;
+pub const MIN_ADMIN_SECRET_LEN: usize = 10;
+pub const LOCKOUT_THRESHOLD_ATTEMPTS: i64 = 5;
+
 #[derive(Debug, sqlx::FromRow)]
 struct UserAuthRow {
     uid: String,
@@ -69,10 +73,12 @@ struct UserAuthRow {
     role_code: String,
     pin_hash: String,
     is_active: i64,
+    failed_login_attempts: i64,
+    locked_until: Option<String>,
 }
 
 /// Local-first authentication service supporting Argon2id offline PIN/password hashing,
-/// session management, and Google OAuth2 PKCE loopback listeners.
+/// exponential backoff brute-force lockout, session management, and Google OAuth2 PKCE loopback.
 #[derive(Debug, Clone)]
 pub struct AuthService {
     sessions: Arc<RwLock<HashMap<String, AuthSession>>>,
@@ -87,12 +93,37 @@ impl AuthService {
         }
     }
 
-    /// Hashes an offline PIN or password using Argon2id with a 128-bit cryptographic random salt.
+    /// Validates credential length based on role tier (6+ chars for field staff, 10+ for admin roles)
+    /// and hashes the secret using Argon2id with a 128-bit cryptographic random salt.
+    pub fn hash_secret_for_role(secret: &str, role_code: &str) -> AppResult<String> {
+        let trimmed = secret.trim();
+        let is_admin = matches!(
+            role_code.trim().to_ascii_uppercase().as_str(),
+            "SUPER_ADMIN" | "SITE_ADMIN" | "ADMIN"
+        );
+        let min_len = if is_admin {
+            MIN_ADMIN_SECRET_LEN
+        } else {
+            MIN_FIELD_SECRET_LEN
+        };
+
+        if trimmed.len() < min_len {
+            return Err(AppError::Validation(format!(
+                "offline credential for role '{}' must be at least {} characters",
+                role_code.trim().to_ascii_uppercase(),
+                min_len
+            )));
+        }
+
+        Self::hash_secret(trimmed)
+    }
+
+    /// Hashes an offline PIN or password (>= 6 characters) using Argon2id with a 128-bit random salt.
     pub fn hash_secret(secret: &str) -> AppResult<String> {
-        if secret.trim().len() < 4 {
-            return Err(AppError::Validation(
-                "PIN or password must be at least 4 characters".to_string(),
-            ));
+        if secret.trim().len() < MIN_FIELD_SECRET_LEN {
+            return Err(AppError::Validation(format!(
+                "PIN or password must be at least {MIN_FIELD_SECRET_LEN} characters"
+            )));
         }
 
         let mut salt_bytes = [0u8; 16];
@@ -117,7 +148,18 @@ impl AuthService {
             .is_ok())
     }
 
-    /// Authenticates a facility user offline against `zarish.db` and issues a bearer session token.
+    /// Computes exponential lockout duration (in seconds) once failed attempts reach threshold.
+    pub fn compute_lockout_seconds(failed_attempts: i64) -> Option<i64> {
+        if failed_attempts < LOCKOUT_THRESHOLD_ATTEMPTS {
+            return None;
+        }
+        let step = (failed_attempts - LOCKOUT_THRESHOLD_ATTEMPTS).min(5) as u32;
+        let secs = 30_i64.saturating_mul(2_i64.pow(step));
+        Some(secs.min(900))
+    }
+
+    /// Authenticates a facility user offline against `zarish.db` with persistent lockout protection
+    /// and issues a volatile in-memory bearer session token.
     pub async fn authenticate_offline(
         &self,
         db: &Database,
@@ -129,7 +171,8 @@ impl AuthService {
 
         let row: Option<UserAuthRow> = sqlx::query_as(
             r#"
-            SELECT uid, site_uid, department_uid, username, full_name, role_code, pin_hash, is_active
+            SELECT uid, site_uid, department_uid, username, full_name, role_code,
+                   pin_hash, is_active, failed_login_attempts, locked_until
             FROM users
             WHERE username = ?1
             "#,
@@ -146,18 +189,65 @@ impl AuthService {
             return Err(AppError::Forbidden("user account is deactivated".to_string()));
         }
 
+        let now = Utc::now();
+        if let Some(ref locked_until_str) = user.locked_until {
+            if let Ok(locked_until_dt) = DateTime::parse_from_rfc3339(locked_until_str) {
+                let locked_utc = locked_until_dt.with_timezone(&Utc);
+                if locked_utc > now {
+                    let remaining_secs = (locked_utc - now).num_seconds().max(1);
+                    return Err(AppError::Forbidden(format!(
+                        "account temporarily locked after repeated failed attempts; retry in {remaining_secs}s"
+                    )));
+                }
+            }
+        }
+
         if !Self::verify_secret(secret, &user.pin_hash)? {
+            let next_attempts = user.failed_login_attempts + 1;
+            let lock_until_iso = Self::compute_lockout_seconds(next_attempts)
+                .map(|secs| (now + Duration::seconds(secs)).to_rfc3339());
+
+            sqlx::query(
+                r#"
+                UPDATE users
+                SET failed_login_attempts = ?1,
+                    locked_until = ?2,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                WHERE uid = ?3
+                "#,
+            )
+            .bind(next_attempts)
+            .bind(&lock_until_iso)
+            .bind(&user.uid)
+            .execute(db.pool())
+            .await?;
+
+            let audit_action = if lock_until_iso.is_some() {
+                "AUTH_ACCOUNT_LOCKED"
+            } else {
+                "AUTH_LOGIN_FAILED"
+            };
             AuditService::log_system_event(
                 db,
                 requested_site_uid,
                 &user.uid,
                 DomainKind::Platform,
-                "AUTH_LOGIN_FAILED",
+                audit_action,
                 "User",
                 &user.uid,
-                serde_json::json!({ "username": user.username }),
+                serde_json::json!({
+                    "username": user.username,
+                    "failed_attempts": next_attempts,
+                    "locked_until": lock_until_iso,
+                }),
             )
             .await?;
+
+            if let Some(lock_iso) = lock_until_iso {
+                return Err(AppError::Forbidden(format!(
+                    "account temporarily locked due to repeated failed attempts until {lock_iso}"
+                )));
+            }
             return Err(AppError::Unauthorized(
                 "invalid username or offline credential".to_string(),
             ));
@@ -171,7 +261,13 @@ impl AuthService {
         }
 
         sqlx::query(
-            "UPDATE users SET last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE uid = ?1",
+            r#"
+            UPDATE users
+            SET failed_login_attempts = 0,
+                locked_until = NULL,
+                last_login_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE uid = ?1
+            "#,
         )
         .bind(&user.uid)
         .execute(db.pool())
@@ -181,7 +277,6 @@ impl AuthService {
         OsRng.fill_bytes(&mut token_bytes);
         let token = format!("zh_tok_{}", URL_SAFE_NO_PAD.encode(token_bytes));
 
-        let now = Utc::now();
         let session = AuthSession {
             token: token.clone(),
             user_uid: user.uid.clone(),

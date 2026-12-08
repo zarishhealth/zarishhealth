@@ -4,7 +4,7 @@
   "title": "Point-of-Care Vitals & Anthropometry",
   "x-zh-form": {
     "formId": "zh-form-vitals-capture",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "domain": "EHR",
     "fhirResourceType": "Observation",
     "targetMfe": "zh-mfe-widget-vitals",
@@ -13,6 +13,10 @@
       "bn": "ভাইটাল সাইন ও শারীরিক পরিমাপ"
     }
   },
+  "x-zh-sections": [
+    { "id": "vitals", "labels": { "en": "Core Vital Signs (LOINC / UCUM)", "bn": "মূল ভাইটাল সাইনসমূহ" } },
+    { "id": "anthropometry", "labels": { "en": "Anthropometry & Point-of-Care Glucose", "bn": "শারীরিক পরিমাপ ও রক্তের শর্করা" } }
+  ],
   "type": "object",
   "required": [
     "body_temperature_c",
@@ -26,6 +30,7 @@
       "type": "number",
       "minimum": 30.0,
       "maximum": 44.0,
+      "x-zh-section": "vitals",
       "x-zh-unit": "Cel",
       "x-zh-alertThresholds": { "low": 35.5, "high": 38.0, "criticalHigh": 40.0 },
       "x-zh-labels": {
@@ -42,6 +47,7 @@
       "type": "integer",
       "minimum": 25,
       "maximum": 260,
+      "x-zh-section": "vitals",
       "x-zh-unit": "/min",
       "x-zh-alertThresholds": { "low": 50, "high": 110, "criticalHigh": 140 },
       "x-zh-labels": {
@@ -58,6 +64,7 @@
       "type": "integer",
       "minimum": 6,
       "maximum": 90,
+      "x-zh-section": "vitals",
       "x-zh-unit": "/min",
       "x-zh-alertThresholds": { "low": 10, "high": 24, "criticalHigh": 40 },
       "x-zh-labels": {
@@ -74,6 +81,7 @@
       "type": "integer",
       "minimum": 40,
       "maximum": 100,
+      "x-zh-section": "vitals",
       "x-zh-unit": "%",
       "x-zh-alertThresholds": { "criticalLow": 90, "low": 94 },
       "x-zh-labels": {
@@ -82,14 +90,15 @@
       },
       "x-zh-terminology": {
         "system": "http://loinc.org",
-        "code": "2708-6",
-        "display": "Oxygen saturation in Arterial blood"
+        "code": "59408-5",
+        "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
       }
     },
     "systolic_bp_mmhg": {
       "type": "integer",
       "minimum": 40,
       "maximum": 280,
+      "x-zh-section": "vitals",
       "x-zh-unit": "mm[Hg]",
       "x-zh-alertThresholds": { "criticalLow": 85, "high": 140, "criticalHigh": 180 },
       "x-zh-labels": {
@@ -106,6 +115,7 @@
       "type": "integer",
       "minimum": 20,
       "maximum": 180,
+      "x-zh-section": "vitals",
       "x-zh-unit": "mm[Hg]",
       "x-zh-alertThresholds": { "criticalLow": 50, "high": 90, "criticalHigh": 120 },
       "x-zh-labels": {
@@ -122,6 +132,7 @@
       "type": "number",
       "minimum": 0.5,
       "maximum": 250.0,
+      "x-zh-section": "anthropometry",
       "x-zh-unit": "kg",
       "x-zh-labels": {
         "en": "Body Weight (kg)",
@@ -137,6 +148,7 @@
       "type": "number",
       "minimum": 35.0,
       "maximum": 230.0,
+      "x-zh-section": "anthropometry",
       "x-zh-unit": "cm",
       "x-zh-labels": {
         "en": "Height / Length (cm)",
@@ -151,6 +163,7 @@
     "bmi_calculated": {
       "type": "number",
       "readOnly": true,
+      "x-zh-section": "anthropometry",
       "x-zh-unit": "kg/m2",
       "x-zh-labels": {
         "en": "Body Mass Index (BMI — Auto-Calculated)",
@@ -166,6 +179,7 @@
       "type": "integer",
       "minimum": 60,
       "maximum": 350,
+      "x-zh-section": "anthropometry",
       "x-zh-unit": "mm",
       "x-zh-alertThresholds": { "criticalLow": 115, "low": 125 },
       "x-zh-labels": {
@@ -182,6 +196,7 @@
       "type": "number",
       "minimum": 1.0,
       "maximum": 40.0,
+      "x-zh-section": "anthropometry",
       "x-zh-unit": "mmol/L",
       "x-zh-alertThresholds": { "criticalLow": 3.0, "high": 11.1 },
       "x-zh-labels": {
@@ -197,9 +212,10 @@
     "oxygen_therapy_initiated": {
       "type": "boolean",
       "default": false,
+      "x-zh-section": "vitals",
       "x-zh-labels": {
         "en": "Supplemental Oxygen Initiated (SpO2 < 90%)?",
-        "bn": "অক্সিজেন থেরাপি শুরু করা হয়েছে কি? (SpO2 < ৯০%)"
+        "bn": "অক্সিজেন থেরাপি শুরু করা হয়েছে কি?"
       }
     }
   },

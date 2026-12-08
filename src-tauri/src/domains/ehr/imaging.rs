@@ -23,6 +23,16 @@ pub struct FhirImagingStudy {
     pub number_of_instances: i32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub study_instance_uid: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub series_instance_uid: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sop_instance_uid: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub body_site_snomed: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub dicomweb_endpoint: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub note: Vec<FhirAnnotation>,
 }
@@ -37,9 +47,20 @@ pub struct RecordImagingStudyInput {
     pub modality: String,
     pub attachment_uid: Option<String>,
     pub findings_summary: String,
+    #[serde(default)]
+    pub study_instance_uid: Option<String>,
+    #[serde(default)]
+    pub series_instance_uid: Option<String>,
+    #[serde(default)]
+    pub sop_instance_uid: Option<String>,
+    #[serde(default)]
+    pub body_site_snomed: Option<String>,
+    #[serde(default)]
+    pub dicomweb_endpoint: Option<String>,
 }
 
-/// HL7 FHIR R5 `ImagingStudy` radiology requisitions and `zh_core::platform::files` attachment linking.
+/// HL7 FHIR R5 `ImagingStudy` radiology requisitions, DICOM/DICOMweb metadata,
+/// and `zh_core::platform::files` attachment linking.
 pub struct ImagingService;
 
 impl ImagingService {
@@ -102,8 +123,17 @@ impl ImagingService {
                 input.modality.trim(),
             )],
             number_of_series: 1,
-            number_of_instances: if input.attachment_uid.is_some() { 1 } else { 0 },
+            number_of_instances: if input.attachment_uid.is_some() || input.sop_instance_uid.is_some() {
+                1
+            } else {
+                0
+            },
             description: Some(input.findings_summary.clone()),
+            study_instance_uid: input.study_instance_uid.clone(),
+            series_instance_uid: input.series_instance_uid.clone(),
+            sop_instance_uid: input.sop_instance_uid.clone(),
+            body_site_snomed: input.body_site_snomed.clone(),
+            dicomweb_endpoint: input.dicomweb_endpoint.clone(),
             note: notes,
         };
 
@@ -114,8 +144,10 @@ impl ImagingService {
             r#"
             INSERT INTO ehr_imaging_studies (
                 uid, site_uid, patient_uid, encounter_uid, modality,
-                attachment_uid, findings_summary, fhir_json, performed_at
-            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+                attachment_uid, findings_summary, fhir_json, performed_at,
+                study_instance_uid, series_instance_uid, sop_instance_uid,
+                body_site_snomed, dicomweb_endpoint
+            ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
             "#,
         )
         .bind(img_uid.as_str())
@@ -127,6 +159,11 @@ impl ImagingService {
         .bind(&input.findings_summary)
         .bind(&fhir_str)
         .bind(&now)
+        .bind(&input.study_instance_uid)
+        .bind(&input.series_instance_uid)
+        .bind(&input.sop_instance_uid)
+        .bind(&input.body_site_snomed)
+        .bind(&input.dicomweb_endpoint)
         .execute(&mut **mutation.tx())
         .await?;
 
@@ -144,6 +181,8 @@ impl ImagingService {
                     audit_details_json: &serde_json::json!({
                         "modality": input.modality,
                         "attachment_uid": input.attachment_uid,
+                        "study_instance_uid": input.study_instance_uid,
+                        "body_site_snomed": input.body_site_snomed,
                     }),
                 },
                 None,

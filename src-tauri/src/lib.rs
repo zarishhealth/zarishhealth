@@ -18,7 +18,9 @@ use crate::api::{ipc, serve_loopback, AppState};
 use crate::db::uid::CanonicalUid;
 use crate::db::Database;
 use crate::domains::erp::InventoryService;
-use crate::domains::platform::{ConfigService, HierarchyService, PlatformServices};
+use crate::domains::platform::{
+    ConfigService, HierarchyService, PlatformServices, RbacService, ReferenceService,
+};
 use crate::event_bus::EventBus;
 use crate::workers::{FhirSyncConfig, FhirSyncWorker, GdriveBackupConfig, GdriveBackupWorker};
 
@@ -224,7 +226,43 @@ async fn bootstrap_runtime(
         .map(|u| u.country_code().to_string())
         .unwrap_or_else(|_| "BD".to_string());
 
-    // Idempotent initial JSON Form Schemas seeding
+    // Seed conditional deployment profiles, 10-column Admin 0-5 + Camp/Block/Sub-Block hierarchy,
+    // 11-role RBAC policies, WHO ICD-11/SNOMED/LOINC terminology, and all 25 JSON form schemas.
+    let profiles_json = load_config_text(
+        resource_dir.as_deref(),
+        "deployment-profiles.json",
+        include_str!("../../config/deployment-profiles.json"),
+    )
+    .await;
+    let _ = HierarchyService::seed_deployment_profiles_from_json(&db, &profiles_json).await?;
+
+    let geo_nodes_json = load_config_text(
+        resource_dir.as_deref(),
+        "geo/bd-cpi-rohingya-hierarchy.json",
+        include_str!("../../config/geo/bd-cpi-rohingya-hierarchy.json"),
+    )
+    .await;
+    let _ = HierarchyService::seed_hierarchy_nodes_from_json(&db, &geo_nodes_json, &country_code)
+        .await?;
+
+    let rbac_seed_json = load_config_text(
+        resource_dir.as_deref(),
+        "rbac-policies.seed.json",
+        include_str!("../../config/rbac-policies.seed.json"),
+    )
+    .await;
+    let _ = RbacService::seed_from_json(&db, &country_code, &rbac_seed_json).await?;
+
+    let terminology_json = load_config_text(
+        resource_dir.as_deref(),
+        "terminology/icd11-snomed-loinc.json",
+        include_str!("../../config/terminology/icd11-snomed-loinc.json"),
+    )
+    .await;
+    let _ = ReferenceService::seed_terminology_pack_from_json(&db, &country_code, &terminology_json)
+        .await?;
+
+    // Idempotent initial JSON Form Schemas seeding (all 25 EHR / ERP / NGO forms)
     seed_default_form_schemas(&db, &country_code, &default_site_uid).await?;
 
     let importmap_raw = load_config_text(
@@ -306,19 +344,32 @@ async fn seed_default_form_schemas(
     site_uid: &str,
 ) -> AppResult<()> {
     let existing = ConfigService::list_form_schemas(db, None).await?;
-    let bundled_forms: [(&str, &str); 3] = [
-        (
-            "clinical-triage",
-            include_str!("../../config/forms/clinical-triage.json"),
-        ),
-        (
-            "vitals-capture",
-            include_str!("../../config/forms/vitals-capture.json"),
-        ),
-        (
-            "household-assessment",
-            include_str!("../../config/forms/household-assessment.json"),
-        ),
+    let bundled_forms: [(&str, &str); 25] = [
+        ("zh-form-patient-registration", include_str!("../../config/forms/patient-registration.json")),
+        ("zh-form-clinical-triage", include_str!("../../config/forms/clinical-triage.json")),
+        ("zh-form-vitals-capture", include_str!("../../config/forms/vitals-capture.json")),
+        ("zh-form-opd-consultation-soap", include_str!("../../config/forms/opd-consultation-soap.json")),
+        ("zh-form-anc-maternal-visit", include_str!("../../config/forms/anc-maternal-visit.json")),
+        ("zh-form-pnc-neonatal-check", include_str!("../../config/forms/pnc-neonatal-check.json")),
+        ("zh-form-cmam-nutrition-screen", include_str!("../../config/forms/cmam-nutrition-screen.json")),
+        ("zh-form-epi-immunization-record", include_str!("../../config/forms/epi-immunization-record.json")),
+        ("zh-form-lab-order-requisition", include_str!("../../config/forms/lab-order-requisition.json")),
+        ("zh-form-lab-result-verification", include_str!("../../config/forms/lab-result-verification.json")),
+        ("zh-form-imaging-study-dicom", include_str!("../../config/forms/imaging-study-dicom.json")),
+        ("zh-form-chronic-ncd-tb-hiv-followup", include_str!("../../config/forms/chronic-ncd-tb-hiv-followup.json")),
+        ("zh-form-condition-allergy-consent", include_str!("../../config/forms/condition-allergy-consent.json")),
+        ("zh-form-erp-gs1-stock-intake-grn", include_str!("../../config/forms/erp-gs1-stock-intake-grn.json")),
+        ("zh-form-erp-iehk-kit-breakdown", include_str!("../../config/forms/erp-iehk-kit-breakdown.json")),
+        ("zh-form-erp-cold-chain-log", include_str!("../../config/forms/erp-cold-chain-log.json")),
+        ("zh-form-erp-warehouse-transfer-waybill", include_str!("../../config/forms/erp-warehouse-transfer-waybill.json")),
+        ("zh-form-erp-purchase-requisition", include_str!("../../config/forms/erp-purchase-requisition.json")),
+        ("zh-form-erp-petty-cash-voucher", include_str!("../../config/forms/erp-petty-cash-voucher.json")),
+        ("zh-form-erp-fleet-asset-dispatch", include_str!("../../config/forms/erp-fleet-asset-dispatch.json")),
+        ("zh-form-beneficiary-household-enrollment", include_str!("../../config/forms/beneficiary-household-enrollment.json")),
+        ("zh-form-household-assessment", include_str!("../../config/forms/household-assessment.json")),
+        ("zh-form-chw-home-visit-referral", include_str!("../../config/forms/chw-home-visit-referral.json")),
+        ("zh-form-aid-distribution-log", include_str!("../../config/forms/aid-distribution-log.json")),
+        ("zh-form-ewars-surveillance-sitrep", include_str!("../../config/forms/ewars-surveillance-sitrep.json")),
     ];
 
     for (expected_id, raw_json) in bundled_forms {

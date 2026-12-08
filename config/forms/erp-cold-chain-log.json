@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-cold-chain-log.json",
+  "title": "Cold Chain +2°C to +8°C Excursion & Quarantine Log",
+  "x-zh-form": {
+    "formId": "zh-form-erp-cold-chain-log",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-warehouse",
+    "labels": {
+      "en": "Cold Chain +2°C to +8°C Excursion & Quarantine Log",
+      "bn": "কোল্ড চেইন (+২° থেকে +৮°C) তাপমাত্রা ও কোয়ারেন্টাইন লগ"
+    }
+  },
+  "type": "object",
+  "required": [
+    "equipment_unit_id",
+    "check_period",
+    "temperature_celsius",
+    "power_source_status",
+    "quarantine_triggered"
+  ],
+  "properties": {
+    "equipment_unit_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "x-zh-labels": { "en": "ILR / Vaccine Refrigerator Unit ID", "bn": "আইএলআর / ফ্রিজ ইউনিট আইডি" }
+    },
+    "check_period": {
+      "type": "string",
+      "enum": ["MORNING_0800", "AFTERNOON_1600", "ALARM_EXCURSION"],
+      "x-zh-labels": { "en": "Monitoring Check Window (WHO EVM)", "bn": "পর্যবেক্ষণের সময়" },
+      "x-zh-options": {
+        "MORNING_0800": { "en": "Morning Check (08:00)", "bn": "সকালের চেক (০৮:০০)" },
+        "AFTERNOON_1600": { "en": "Afternoon Check (16:00)", "bn": "বিকেলের চেক (১৬:০০)" },
+        "ALARM_EXCURSION": { "en": "Emergency FridgeTag Alarm Check", "bn": "জরুরি তাপমাত্রা অ্যালার্ম চেক" }
+      }
+    },
+    "temperature_celsius": {
+      "type": "number",
+      "minimum": -25.0,
+      "maximum": 40.0,
+      "x-zh-unit": "Cel",
+      "x-zh-alertThresholds": { "criticalLow": 2.0, "criticalHigh": 8.0 },
+      "x-zh-labels": { "en": "Measured Internal Temperature (°C — Safe: +2.0 to +8.0°C)", "bn": "পরিমাপকৃত তাপমাত্রা (°C — নিরাপদ: +২ থেকে +৮°C)" }
+    },
+    "power_source_status": {
+      "type": "string",
+      "enum": ["SOLAR_SDD_OK", "GRID_POWER_OK", "GENERATOR_BACKUP", "POWER_OUTAGE"],
+      "x-zh-labels": { "en": "Cold Chain Power Supply Status", "bn": "বিদ্যুৎ / সোলার সরবরাহের অবস্থা" },
+      "x-zh-options": {
+        "SOLAR_SDD_OK": { "en": "Solar Direct Drive (SDD) Normal", "bn": "সোলার সিস্টেম স্বাভাবিক" },
+        "GRID_POWER_OK": { "en": "National Grid Power Normal", "bn": "গ্রিড বিদ্যুৎ স্বাভাবিক" },
+        "GENERATOR_BACKUP": { "en": "Running on Backup Generator", "bn": "জেনারেটর ব্যাকআপে চালু" },
+        "POWER_OUTAGE": { "en": "Power Outage — Holdover Time Active", "bn": "বিদ্যুৎ বিচ্ছিন্ন — হোল্ডওভার চালু" }
+      }
+    },
+    "quarantine_triggered": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Quarantine Exposed Vaccine / Oxytocin Batches Pending Shake Test?", "bn": "ক্ষতিগ্রস্ত ব্যাচ কোয়ারেন্টাইন করা হয়েছে কি?" }
+    },
+    "corrective_action": {
+      "type": "string",
+      "maxLength": 400,
+      "x-zh-labels": { "en": "Cold Chain Corrective Action & Batch Transfer Notes", "bn": "সংশোধনমূলক ব্যবস্থা ও ব্যাচ স্থানান্তর নোট" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "corrective_action",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "quarantine_triggered",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/rbac-policies-v1.json",
+  "version": "1.0.0",
+  "roles": [
+    "SUPER_ADMIN",
+    "SITE_ADMIN",
+    "CLINICIAN",
+    "NURSE",
+    "PHARMACIST",
+    "LAB_TECH",
+    "LOGISTICIAN",
+    "FINANCE_OFFICER",
+    "HR_OFFICER",
+    "CHW",
+    "MEAL_OFFICER"
+  ],
+  "policies": [
+    { "role": "SUPER_ADMIN", "domain": "*", "resource": "*", "action": "*", "scopeTier": "ORG", "effect": "ALLOW" },
+
+    { "role": "SITE_ADMIN", "domain": "PLATFORM", "resource": "*", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "EHR", "resource": "Patient", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "EHR", "resource": "Patient", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "EHR", "resource": "Visit", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "ERP", "resource": "*", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "ERP", "resource": "*", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "SITE_ADMIN", "domain": "NGO", "resource": "*", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+
+    { "role": "CLINICIAN", "domain": "EHR", "resource": "*", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CLINICIAN", "domain": "EHR", "resource": "*", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CLINICIAN", "domain": "EHR", "resource": "MedicationDispense", "action": "WRITE", "scopeTier": "SITE", "effect": "DENY" },
+    { "role": "CLINICIAN", "domain": "PLATFORM", "resource": "Sync", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CLINICIAN", "domain": "PLATFORM", "resource": "Reference", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CLINICIAN", "domain": "ERP", "resource": "Finance", "action": "*", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "NURSE", "domain": "EHR", "resource": "Patient", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "Patient", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "Visit", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "Observation", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "Immunization", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "Encounter", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "CareProgram", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "NURSE", "domain": "EHR", "resource": "MedicationRequest", "action": "WRITE", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "PHARMACIST", "domain": "EHR", "resource": "Patient", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "EHR", "resource": "Condition", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "EHR", "resource": "MedicationRequest", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "EHR", "resource": "MedicationDispense", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "ERP", "resource": "Inventory", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "ERP", "resource": "Inventory", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "PHARMACIST", "domain": "ERP", "resource": "Warehouse", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+
+    { "role": "LAB_TECH", "domain": "EHR", "resource": "Patient", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LAB_TECH", "domain": "EHR", "resource": "ServiceRequest", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LAB_TECH", "domain": "EHR", "resource": "DiagnosticReport", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LAB_TECH", "domain": "EHR", "resource": "ImagingStudy", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LAB_TECH", "domain": "EHR", "resource": "MedicationRequest", "action": "WRITE", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "LOGISTICIAN", "domain": "ERP", "resource": "Inventory", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LOGISTICIAN", "domain": "ERP", "resource": "Warehouse", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LOGISTICIAN", "domain": "ERP", "resource": "Procurement", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LOGISTICIAN", "domain": "ERP", "resource": "Fleet", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LOGISTICIAN", "domain": "ERP", "resource": "Asset", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "LOGISTICIAN", "domain": "EHR", "resource": "*", "action": "*", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "FINANCE_OFFICER", "domain": "ERP", "resource": "Finance", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "FINANCE_OFFICER", "domain": "ERP", "resource": "Grant", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "FINANCE_OFFICER", "domain": "ERP", "resource": "Procurement", "action": "READ", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "FINANCE_OFFICER", "domain": "ERP", "resource": "Procurement", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "FINANCE_OFFICER", "domain": "EHR", "resource": "*", "action": "*", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "HR_OFFICER", "domain": "ERP", "resource": "Hr", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "HR_OFFICER", "domain": "EHR", "resource": "*", "action": "*", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "CHW", "domain": "NGO", "resource": "Beneficiary", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CHW", "domain": "NGO", "resource": "Outreach", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CHW", "domain": "NGO", "resource": "Assessment", "action": "*", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CHW", "domain": "EHR", "resource": "Immunization", "action": "WRITE", "scopeTier": "SITE", "effect": "ALLOW" },
+    { "role": "CHW", "domain": "ERP", "resource": "Finance", "action": "*", "scopeTier": "SITE", "effect": "DENY" },
+
+    { "role": "MEAL_OFFICER", "domain": "NGO", "resource": "*", "action": "READ", "scopeTier": "PROJECT", "effect": "ALLOW" },
+    { "role": "MEAL_OFFICER", "domain": "NGO", "resource": "Meal", "action": "WRITE", "scopeTier": "PROJECT", "effect": "ALLOW" },
+    { "role": "MEAL_OFFICER", "domain": "NGO", "resource": "SitRep", "action": "WRITE", "scopeTier": "PROJECT", "effect": "ALLOW" },
+    { "role": "MEAL_OFFICER", "domain": "NGO", "resource": "Assessment", "action": "WRITE", "scopeTier": "PROJECT", "effect": "ALLOW" },
+    { "role": "MEAL_OFFICER", "domain": "PLATFORM", "resource": "FormSchema", "action": "WRITE", "scopeTier": "PROJECT", "effect": "ALLOW" },
+    { "role": "MEAL_OFFICER", "domain": "ERP", "resource": "Grant", "action": "READ", "scopeTier": "PROJECT", "effect": "ALLOW" }
+  ]
+}

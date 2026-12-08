@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/ewars-surveillance-sitrep.json",
+  "title": "WHO EWARS Weekly Surveillance & Outbreak SitRep",
+  "x-zh-form": {
+    "formId": "zh-form-ewars-surveillance-sitrep",
+    "version": "1.0.0",
+    "domain": "NGO",
+    "fhirResourceType": "MeasureReport",
+    "targetMfe": "zh-mfe-ngo-meal",
+    "labels": {
+      "en": "WHO EWARS Weekly Surveillance & SitRep",
+      "bn": "WHO EWARS সাপ্তাহিক রোগ নজরদারি ও সিটরেপ"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "epi_week", "labels": { "en": "Epidemiological Week & Camp Catchment", "bn": "এপিডেমিওলজিক্যাল সপ্তাহ ও ক্যাম্প" } },
+    { "id": "counts", "labels": { "en": "ICD-11 Priority Notifiable Syndrome Counts", "bn": "ICD-11 সংক্রামক রোগের সংখ্যা" } }
+  ],
+  "type": "object",
+  "required": [
+    "epi_week_code",
+    "geo_location_path",
+    "awd_cholera_cases",
+    "abd_shigella_cases",
+    "diphtheria_cases",
+    "measles_cases",
+    "dengue_cases",
+    "total_opd_consultations"
+  ],
+  "properties": {
+    "epi_week_code": {
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 16,
+      "x-zh-section": "epi_week",
+      "x-zh-labels": { "en": "WHO Epidemiological Week (e.g., 2026-W49)", "bn": "এপিডেমিওলজিক্যাল সপ্তাহ (যেমন: 2026-W49)" }
+    },
+    "geo_location_path": {
+      "type": "string",
+      "x-zh-section": "epi_week",
+      "x-zh-widget": "geo-cascade",
+      "x-zh-labels": { "en": "Reporting Camp / Catchment Site", "bn": "রিপোর্টিং ক্যাম্প / এলাকা" }
+    },
+    "total_opd_consultations": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50000,
+      "x-zh-section": "epi_week",
+      "x-zh-labels": { "en": "Total Weekly OPD Consultations", "bn": "সাপ্তাহিক মোট বহির্বিভাগ রোগী" }
+    },
+    "awd_cholera_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000,
+      "default": 0,
+      "x-zh-section": "counts",
+      "x-zh-alertThresholds": { "criticalHigh": 1 },
+      "x-zh-labels": { "en": "Suspected Cholera / AWD Cases (ICD-11 1A00 — Alert >= 1)", "bn": "সন্দেহজনক কলেরা / তীব্র ডায়রিয়া (ICD-11 1A00)" },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "1A00", "display": "Cholera" }
+    },
+    "abd_shigella_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000,
+      "default": 0,
+      "x-zh-section": "counts",
+      "x-zh-alertThresholds": { "high": 5 },
+      "x-zh-labels": { "en": "Acute Bloody Diarrhoea Cases (ICD-11 1A02)", "bn": "রক্ত আমাশয় রোগী (ICD-11 1A02)" },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "1A02", "display": "Shigella dysentery" }
+    },
+    "diphtheria_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 500,
+      "default": 0,
+      "x-zh-section": "counts",
+      "x-zh-alertThresholds": { "criticalHigh": 1 },
+      "x-zh-labels": { "en": "Suspected Diphtheria Cases (ICD-11 1C17 — Immediate Alert)", "bn": "সন্দেহজনক ডিপথেরিয়া (ICD-11 1C17)" },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "1C17", "display": "Diphtheria" }
+    },
+    "measles_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000,
+      "default": 0,
+      "x-zh-section": "counts",
+      "x-zh-alertThresholds": { "criticalHigh": 1 },
+      "x-zh-labels": { "en": "Suspected Measles Cases (ICD-11 1F03 — Immediate Alert)", "bn": "সন্দেহজনক হাম (ICD-11 1F03)" },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "1F03", "display": "Measles" }
+    },
+    "dengue_cases": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2000,
+      "default": 0,
+      "x-zh-section": "counts",
+      "x-zh-alertThresholds": { "high": 3 },
+      "x-zh-labels": { "en": "Suspected / RDT+ Dengue Cases (ICD-11 1D2Z)", "bn": "ডেঙ্গু রোগী (ICD-11 1D2Z)" },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "1D2Z", "display": "Dengue fever" }
+    },
+    "total_priority_alerts": {
+      "type": "integer",
+      "readOnly": true,
+      "x-zh-section": "counts",
+      "x-zh-labels": { "en": "Total Weekly Notifiable Syndrome Cases (Auto)", "bn": "মোট সংক্রামক রোগের সংখ্যা (স্বয়ংক্রিয়)" }
+    },
+    "ewars_48h_verification_note": {
+      "type": "string",
+      "maxLength": 600,
+      "x-zh-section": "counts",
+      "x-zh-labels": { "en": "48-Hour Rapid Response Team Verification & Narrative", "bn": "৪৮ ঘণ্টার মধ্যে যাচাইকরণ ও র‍্যাপিড রেসপন্স নোট" }
+    }
+  },
+  "x-zh-calculations": [
+    {
+      "targetField": "total_priority_alerts",
+      "formula": "awd_cholera_cases + abd_shigella_cases + diphtheria_cases + measles_cases + dengue_cases",
+      "dependsOn": ["awd_cholera_cases", "abd_shigella_cases", "diphtheria_cases", "measles_cases", "dengue_cases"]
+    }
+  ]
+}

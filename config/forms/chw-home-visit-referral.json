@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/chw-home-visit-referral.json",
+  "title": "CHW Home Visit & Clinical Referral Slip",
+  "x-zh-form": {
+    "formId": "zh-form-chw-home-visit-referral",
+    "version": "1.0.0",
+    "domain": "NGO",
+    "fhirResourceType": "ServiceRequest",
+    "targetMfe": "zh-mfe-ngo-outreach",
+    "labels": {
+      "en": "CHW Home Visit & Clinical Referral Slip",
+      "bn": "কমিউনিটি স্বাস্থ্যকর্মী (CHW) পরিদর্শন ও রেফারেল"
+    }
+  },
+  "type": "object",
+  "required": [
+    "geo_location_path",
+    "visit_purpose",
+    "danger_sign_detected",
+    "referral_issued"
+  ],
+  "properties": {
+    "geo_location_path": {
+      "type": "string",
+      "x-zh-widget": "geo-cascade",
+      "x-zh-labels": { "en": "Household Camp / Block / Sub-Block", "bn": "খানার ক্যাম্প / ব্লক / সাব-ব্লক" }
+    },
+    "visit_purpose": {
+      "type": "string",
+      "enum": ["ANC_PNC_CHECK", "UNDER5_MUAC_SCREEN", "AWD_ORS_FOLLOWUP", "TB_HIV_DEFAULTER_TRACE", "EPI_MOBILIZATION"],
+      "x-zh-labels": { "en": "CHW Outreach Visit Category", "bn": "পরিদর্শনের উদ্দেশ্য" },
+      "x-zh-options": {
+        "ANC_PNC_CHECK": { "en": "Maternal ANC/PNC Home Visit", "bn": "মা ও নবজাতকের বাড়ি পরিদর্শন" },
+        "UNDER5_MUAC_SCREEN": { "en": "Under-5 MUAC & Malnutrition Screening", "bn": "শিশুর MUAC ও পুষ্টি স্ক্রিনিং" },
+        "AWD_ORS_FOLLOWUP": { "en": "Acute Watery Diarrhoea & ORS Counseling", "bn": "ডায়রিয়া ও ওরস্যালাইন ফলোআপ" },
+        "TB_HIV_DEFAULTER_TRACE": { "en": "TB / HIV Missed Appointment Trace", "bn": "যক্ষ্মা / HIV অনুপস্থিত রোগী ফলোআপ" },
+        "EPI_MOBILIZATION": { "en": "Routine EPI / OCV Immunization Mobilization", "bn": "টিকা সচেতনতা ও ফলোআপ" }
+      }
+    },
+    "child_muac_mm": {
+      "type": "integer",
+      "minimum": 70,
+      "maximum": 220,
+      "x-zh-unit": "mm",
+      "x-zh-alertThresholds": { "criticalLow": 115, "low": 125 },
+      "x-zh-labels": { "en": "Screened Child MUAC (mm)", "bn": "শিশুর MUAC পরিমাপ (মিমি)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "56072-2", "display": "Circumference Mid upper arm" }
+    },
+    "danger_sign_detected": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Clinical Danger Sign / Suspected Outbreak Case Detected?", "bn": "কোনো ক্লিনিক্যাল বিপদ চিহ্ন বা প্রাদুর্ভাবের লক্ষণ আছে কি?" }
+    },
+    "referral_issued": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Closed-Loop Electronic Clinic Referral Slip Issued?", "bn": "ক্লিনিকে ইলেকট্রনিক রেফারেল স্লিপ দেওয়া হয়েছে কি?" }
+    },
+    "referral_urgency": {
+      "type": "string",
+      "enum": ["IMMEDIATE_AMBULANCE", "SAME_DAY_WALKIN", "ROUTINE_72H"],
+      "x-zh-labels": { "en": "Referral Urgency Tier", "bn": "রেফারেলের জরুরিতা" },
+      "x-zh-options": {
+        "IMMEDIATE_AMBULANCE": { "en": "Immediate — Request Ambulance Dispatch", "bn": "তাৎক্ষণিক — অ্যাম্বুলেন্স প্রয়োজন" },
+        "SAME_DAY_WALKIN": { "en": "Same-Day Clinic Triage", "bn": "আজই ক্লিনিকে যান" },
+        "ROUTINE_72H": { "en": "Routine Follow-Up (< 72h)", "bn": "সাধারণ ফলোআপ (< ৭২ ঘণ্টা)" }
+      }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "child_muac_mm",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "visit_purpose",
+        "operator": "EQ",
+        "value": "UNDER5_MUAC_SCREEN"
+      }
+    },
+    {
+      "targetField": "referral_urgency",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "referral_issued",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

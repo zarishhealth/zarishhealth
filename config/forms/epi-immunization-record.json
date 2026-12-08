@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/epi-immunization-record.json",
+  "title": "EPI & Emergency Campaign Immunization Record",
+  "x-zh-form": {
+    "formId": "zh-form-epi-immunization-record",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Immunization",
+    "targetMfe": "zh-mfe-immunization",
+    "labels": {
+      "en": "EPI & Emergency Campaign Immunization Record",
+      "bn": "টিকা প্রদান ও ইপিআই (EPI) রেকর্ড"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "vaccine", "labels": { "en": "Vaccine Selection & Cold-Chain VVM", "bn": "টিকা নির্বাচন ও VVM যাচাই" } },
+    { "id": "safety", "labels": { "en": "Administration & AEFI Safety", "bn": "প্রয়োগ ও পার্শ্বপ্রতিক্রিয়া (AEFI)" } }
+  ],
+  "type": "object",
+  "required": [
+    "vaccine_cvx_code",
+    "dose_number",
+    "vaccine_lot_number",
+    "vvm_stage",
+    "administration_date",
+    "aefi_observed"
+  ],
+  "properties": {
+    "vaccine_cvx_code": {
+      "type": "string",
+      "enum": ["19", "198", "133", "02", "04", "113", "26"],
+      "x-zh-section": "vaccine",
+      "x-zh-labels": { "en": "Vaccine Product (CVX Code)", "bn": "টিকার নাম (CVX কোড)" },
+      "x-zh-options": {
+        "19": { "en": "BCG (CVX 19)", "bn": "বিসিজি (BCG)" },
+        "198": { "en": "Pentavalent DTP-HepB-Hib (CVX 198)", "bn": "পেন্টাভ্যালেন্ট (Penta)" },
+        "133": { "en": "PCV-10 Pneumococcal (CVX 133)", "bn": "পিসিভি-১০ (PCV)" },
+        "02": { "en": "bOPV Oral Polio (CVX 02)", "bn": "পোলিও (bOPV)" },
+        "04": { "en": "Measles-Rubella MR (CVX 04)", "bn": "হাম-রুবেলা (MR)" },
+        "113": { "en": "Tetanus-Diphtheria Td (CVX 113)", "bn": "টিডি (Td)" },
+        "26": { "en": "Oral Cholera Vaccine OCV (CVX 26)", "bn": "কলেরা টিকা (OCV)" }
+      },
+      "x-zh-terminology": { "system": "http://hl7.org/fhir/sid/cvx", "code": "dynamic", "display": "Vaccine administered" }
+    },
+    "dose_number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 1,
+      "x-zh-section": "vaccine",
+      "x-zh-labels": { "en": "Dose Sequence Number", "bn": "ডোজ নম্বর" }
+    },
+    "vaccine_lot_number": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 64,
+      "x-zh-section": "vaccine",
+      "x-zh-labels": { "en": "Vaccine Vial Lot / Batch Number", "bn": "টিকার ব্যাচ / লট নম্বর" }
+    },
+    "vvm_stage": {
+      "type": "string",
+      "enum": ["STAGE_1_USABLE", "STAGE_2_USABLE", "STAGE_3_DISCARD", "STAGE_4_DISCARD"],
+      "x-zh-section": "vaccine",
+      "x-zh-labels": { "en": "Vaccine Vial Monitor (VVM) Stage", "bn": "ভায়াল মনিটর (VVM) অবস্থা" },
+      "x-zh-options": {
+        "STAGE_1_USABLE": { "en": "Stage 1 — Safe to Use", "bn": "ধাপ ১ — ব্যবহারযোগ্য" },
+        "STAGE_2_USABLE": { "en": "Stage 2 — Usable (Use First / FEFO)", "bn": "ধাপ ২ — আগে ব্যবহার করুন" },
+        "STAGE_3_DISCARD": { "en": "Stage 3 — DO NOT USE (Discard)", "bn": "ধাপ ৩ — ব্যবহার করবেন না" },
+        "STAGE_4_DISCARD": { "en": "Stage 4 — DO NOT USE (Discard)", "bn": "ধাপ ৪ — ব্যবহার করবেন না" }
+      }
+    },
+    "administration_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "safety",
+      "x-zh-labels": { "en": "Administration Date", "bn": "টিকা প্রদানের তারিখ" }
+    },
+    "next_due_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "safety",
+      "x-zh-labels": { "en": "Next Scheduled EPI Dose Date", "bn": "পরবর্তী ডোজের তারিখ" }
+    },
+    "aefi_observed": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-section": "safety",
+      "x-zh-labels": { "en": "Adverse Event Following Immunization (AEFI) Observed?", "bn": "টিকার পর কোনো পার্শ্বপ্রতিক্রিয়া (AEFI) দেখা গেছে কি?" }
+    },
+    "aefi_details": {
+      "type": "string",
+      "maxLength": 400,
+      "x-zh-section": "safety",
+      "x-zh-labels": { "en": "AEFI Description & Clinical Action", "bn": "পার্শ্বপ্রতিক্রিয়ার বিবরণ ও পদক্ষেপ" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "aefi_details",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "aefi_observed",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

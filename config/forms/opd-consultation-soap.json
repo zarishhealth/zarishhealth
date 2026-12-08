@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/opd-consultation-soap.json",
+  "title": "OPD Clinical Consultation & SOAP Note",
+  "x-zh-form": {
+    "formId": "zh-form-opd-consultation-soap",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Encounter",
+    "targetMfe": "zh-mfe-encounter-entry",
+    "labels": {
+      "en": "OPD Clinical Consultation & SOAP Note",
+      "bn": "বহির্বিভাগ ক্লিনিক্যাল কনসালটেশন ও SOAP নোট"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "soap", "labels": { "en": "Clinical SOAP Assessment", "bn": "SOAP ক্লিনিক্যাল মূল্যায়ন" } },
+    { "id": "coding", "labels": { "en": "WHO ICD-11 Diagnosis & Disposition", "bn": "WHO ICD-11 রোগ নির্ণয় ও পরবর্তী ব্যবস্থা" } }
+  ],
+  "type": "object",
+  "required": [
+    "encounter_class",
+    "subjective_history",
+    "objective_exam",
+    "primary_diagnosis_icd11",
+    "clinical_plan",
+    "disposition"
+  ],
+  "properties": {
+    "encounter_class": {
+      "type": "string",
+      "enum": ["AMB", "EMER", "HH", "IMP"],
+      "x-zh-section": "soap",
+      "x-zh-labels": { "en": "Encounter Class (HL7 ActCode)", "bn": "কনসালটেশনের ধরন" },
+      "x-zh-options": {
+        "AMB": { "en": "Outpatient / Ambulatory (AMB)", "bn": "বহির্বিভাগ (OPD)" },
+        "EMER": { "en": "Emergency Resuscitation (EMER)", "bn": "জরুরি বিভাগ" },
+        "HH": { "en": "Home / Mobile Outreach (HH)", "bn": "ভ্রাম্যমাণ / বাড়ি পরিদর্শন" },
+        "IMP": { "en": "Inpatient / Observation Bed (IMP)", "bn": "অন্তর্বিভাগ পর্যবেক্ষণ" }
+      }
+    },
+    "subjective_history": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1500,
+      "x-zh-section": "soap",
+      "x-zh-labels": { "en": "Subjective — History of Present Illness", "bn": "সাবজেক্টিভ — রোগের ইতিহাস" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "10164-2", "display": "History of Present illness Narrative" }
+    },
+    "objective_exam": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1500,
+      "x-zh-section": "soap",
+      "x-zh-labels": { "en": "Objective — Physical Examination Findings", "bn": "অবজেক্টিভ — শারীরিক পরীক্ষার ফলাফল" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "29545-1", "display": "Physical findings Narrative" }
+    },
+    "primary_diagnosis_icd11": {
+      "type": "string",
+      "enum": ["1A00", "1A02", "1A40.0", "1C17", "1D2Z", "1F03", "1F40", "1B10", "CA07.0", "CA40", "5B51", "BA00", "5A11", "JA24"],
+      "x-zh-section": "coding",
+      "x-zh-labels": { "en": "Primary Diagnosis (WHO ICD-11 MMS)", "bn": "প্রাথমিক রোগ নির্ণয় (WHO ICD-11 MMS)" },
+      "x-zh-options": {
+        "1A00": { "en": "1A00 — Cholera (Acute Watery Diarrhoea)", "bn": "1A00 — কলেরা" },
+        "1A02": { "en": "1A02 — Shigella / Acute Bloody Diarrhoea", "bn": "1A02 — রক্ত আমাশয়" },
+        "1A40.0": { "en": "1A40.0 — Acute Gastroenteritis", "bn": "1A40.0 — গ্যাস্ট্রোএন্টেরাইটিস" },
+        "1C17": { "en": "1C17 — Diphtheria", "bn": "1C17 — ডিপথেরিয়া" },
+        "1D2Z": { "en": "1D2Z — Dengue Fever", "bn": "1D2Z — ডেঙ্গু জ্বর" },
+        "1F03": { "en": "1F03 — Measles", "bn": "1F03 — হাম" },
+        "1F40": { "en": "1F40 — P. falciparum Malaria", "bn": "1F40 — ম্যালেরিয়া" },
+        "1B10": { "en": "1B10 — Pulmonary Tuberculosis", "bn": "1B10 — ফুসফুসের যক্ষ্মা" },
+        "CA07.0": { "en": "CA07.0 — Acute Upper Respiratory Infection", "bn": "CA07.0 — শ্বাসতন্ত্রের সংক্রমণ" },
+        "CA40": { "en": "CA40 — Pneumonia", "bn": "CA40 — নিউমোনিয়া" },
+        "5B51": { "en": "5B51 — Acute Malnutrition (SAM/MAM)", "bn": "5B51 — তীব্র/মাঝারি অপুষ্টি" },
+        "BA00": { "en": "BA00 — Essential Hypertension", "bn": "BA00 — উচ্চ রক্তচাপ" },
+        "5A11": { "en": "5A11 — Type 2 Diabetes Mellitus", "bn": "5A11 — ডায়াবেটিস" },
+        "JA24": { "en": "JA24 — Pre-eclampsia", "bn": "JA24 — প্রি-এক্লাম্পসিয়া" }
+      },
+      "x-zh-terminology": { "system": "http://id.who.int/icd/release/11/mms", "code": "dynamic", "display": "WHO ICD-11 MMS primary diagnosis" }
+    },
+    "clinical_plan": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1500,
+      "x-zh-section": "coding",
+      "x-zh-labels": { "en": "Treatment & Counseling Plan", "bn": "চিকিৎসা ও পরামর্শ পরিকল্পনা" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "18776-5", "display": "Plan of care note" }
+    },
+    "disposition": {
+      "type": "string",
+      "enum": ["DISCHARGED_HOME", "OBSERVATION_WARD", "REFERRED_SECONDARY", "ADMITTED_ISOLATION"],
+      "x-zh-section": "coding",
+      "x-zh-labels": { "en": "Clinical Disposition", "bn": "রোগীর পরবর্তী সিদ্ধান্ত" },
+      "x-zh-options": {
+        "DISCHARGED_HOME": { "en": "Discharged Home with Counseling", "bn": "পরামর্শসহ বাড়ি পাঠানো হয়েছে" },
+        "OBSERVATION_WARD": { "en": "Kept in Stabilization / ORP Bay", "bn": "পর্যবেক্ষণ ওয়ার্ডে রাখা হয়েছে" },
+        "REFERRED_SECONDARY": { "en": "Referred to Secondary Hospital (IPS Export)", "bn": "উচ্চতর হাসপাতালে রেফার করা হয়েছে" },
+        "ADMITTED_ISOLATION": { "en": "Admitted to Isolation / Outbreak Unit", "bn": "আইসোলেশন ইউনিটে ভর্তি" }
+      }
+    },
+    "referral_facility_name": {
+      "type": "string",
+      "maxLength": 160,
+      "x-zh-section": "coding",
+      "x-zh-labels": { "en": "Receiving Referral Hospital / Facility", "bn": "রেফারেল হাসপাতালের নাম" }
+    },
+    "follow_up_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-section": "coding",
+      "x-zh-labels": { "en": "Scheduled Follow-Up Date", "bn": "পরবর্তী ফলোআপের তারিখ" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "referral_facility_name",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "disposition",
+        "operator": "EQ",
+        "value": "REFERRED_SECONDARY"
+      }
+    }
+  ]
+}

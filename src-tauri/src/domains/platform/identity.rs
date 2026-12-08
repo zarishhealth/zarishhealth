@@ -54,7 +54,8 @@ impl IdentityService {
             ));
         }
 
-        let pin_hash = AuthService::hash_secret(&input.pin_or_password)?;
+        let pin_hash =
+            AuthService::hash_secret_for_role(&input.pin_or_password, &input.role_code)?;
         let practitioner_str = input
             .practitioner_fhir
             .as_ref()

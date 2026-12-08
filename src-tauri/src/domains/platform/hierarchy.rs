@@ -452,4 +452,289 @@ impl HierarchyService {
             sites,
         })
     }
+
+    /// Seeds conditional deployment profiles from `config/deployment-profiles.json`.
+    pub async fn seed_deployment_profiles_from_json(
+        db: &Database,
+        profiles_json: &str,
+    ) -> AppResult<usize> {
+        let doc: DeploymentProfilesFile = serde_json::from_str(profiles_json)?;
+        let mut tx = db.pool().begin().await?;
+        let mut count = 0_usize;
+
+        for (idx, profile) in doc.profiles.iter().enumerate() {
+            let uid = format!("ZH-GL-PROF-{:06}", idx + 1);
+            let is_active = if profile.profile_id == doc.active_profile_id {
+                1_i64
+            } else {
+                0_i64
+            };
+            let flags_json = serde_json::to_string(&profile.standards)?;
+
+            sqlx::query(
+                r#"
+                INSERT INTO deployment_profiles (
+                    uid, profile_code, organization_name, country_iso, scale_mode,
+                    site_equivalence_level, enable_camp_subhierarchy,
+                    enable_bd_core_r4_bridge, enable_dicom_imaging, enable_gs1_logistics,
+                    feature_flags_json, is_active
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+                ON CONFLICT(profile_code) DO UPDATE SET
+                    organization_name = excluded.organization_name,
+                    scale_mode = excluded.scale_mode,
+                    site_equivalence_level = excluded.site_equivalence_level,
+                    enable_camp_subhierarchy = excluded.enable_camp_subhierarchy,
+                    enable_bd_core_r4_bridge = excluded.enable_bd_core_r4_bridge,
+                    enable_dicom_imaging = excluded.enable_dicom_imaging,
+                    enable_gs1_logistics = excluded.enable_gs1_logistics,
+                    feature_flags_json = excluded.feature_flags_json,
+                    is_active = excluded.is_active,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                "#,
+            )
+            .bind(&uid)
+            .bind(&profile.profile_id)
+            .bind(&profile.organization_name)
+            .bind(&profile.country_iso)
+            .bind(&profile.scale_mode)
+            .bind(&profile.site_equivalence_level)
+            .bind(if profile.enable_camp_subhierarchy { 1_i64 } else { 0_i64 })
+            .bind(if profile.standards.enable_bd_core_r4_bridge { 1_i64 } else { 0_i64 })
+            .bind(if profile.standards.enable_dicom_imaging { 1_i64 } else { 0_i64 })
+            .bind(if profile.standards.enable_gs1_logistics { 1_i64 } else { 0_i64 })
+            .bind(&flags_json)
+            .bind(is_active)
+            .execute(&mut *tx)
+            .await?;
+            count += 1;
+        }
+
+        tx.commit().await?;
+        Ok(count)
+    }
+
+    /// Seeds canonical 10-column administrative and humanitarian camp nodes (`hierarchy_nodes`).
+    pub async fn seed_hierarchy_nodes_from_json(
+        db: &Database,
+        nodes_json: &str,
+        country_code: &str,
+    ) -> AppResult<usize> {
+        let doc: HierarchyNodesSeedFile = serde_json::from_str(nodes_json)?;
+        let mut tx = db.pool().begin().await?;
+        let mut count = 0_usize;
+
+        for node in &doc.nodes {
+            let node_kind = match node.level_id.as_str() {
+                "CAMP" | "BLOCK" | "SUB_BLOCK" => "HUMANITARIAN_CAMP",
+                "SITE" => "FACILITY_SITE",
+                _ => "GEO_ADMIN",
+            };
+            let site_equiv = node
+                .mapping
+                .as_deref()
+                .filter(|m| m.starts_with("ZH-") && m.contains("-SITE-"));
+
+            sqlx::query(
+                r#"
+                INSERT INTO hierarchy_nodes (
+                    uuid, name, description, level_id, parent_level_id, child_level_id,
+                    path, url, mapping, reference, node_kind, country_code, p_code,
+                    parent_uuid, site_equivalence_uid, is_active
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 1)
+                ON CONFLICT(uuid) DO UPDATE SET
+                    name = excluded.name,
+                    description = excluded.description,
+                    level_id = excluded.level_id,
+                    parent_level_id = excluded.parent_level_id,
+                    child_level_id = excluded.child_level_id,
+                    path = excluded.path,
+                    url = excluded.url,
+                    mapping = excluded.mapping,
+                    reference = excluded.reference,
+                    site_equivalence_uid = excluded.site_equivalence_uid,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                "#,
+            )
+            .bind(&node.uuid)
+            .bind(&node.name)
+            .bind(&node.description)
+            .bind(&node.level_id)
+            .bind(&node.parent_level_id)
+            .bind(&node.child_level_id)
+            .bind(&node.path)
+            .bind(&node.url)
+            .bind(&node.mapping)
+            .bind(&node.reference)
+            .bind(node_kind)
+            .bind(country_code)
+            .bind(&node.reference)
+            .bind(&node.parent_level_id)
+            .bind(site_equiv)
+            .execute(&mut *tx)
+            .await?;
+            count += 1;
+        }
+
+        tx.commit().await?;
+        Ok(count)
+    }
+
+    /// Lists direct children of a geographic/humanitarian hierarchy node (or root nodes when `parent_uuid` is `None`).
+    pub async fn list_geo_children(
+        db: &Database,
+        parent_uuid: Option<&str>,
+    ) -> AppResult<Vec<HierarchyNode>> {
+        let rows = match parent_uuid {
+            Some(parent) => {
+                sqlx::query_as(
+                    r#"
+                    SELECT uuid, name, description, level_id, parent_level_id, child_level_id,
+                           path, url, mapping, reference, node_kind, country_code, p_code,
+                           site_equivalence_uid
+                    FROM hierarchy_nodes
+                    WHERE parent_uuid = ?1 AND is_active = 1
+                    ORDER BY path ASC
+                    "#,
+                )
+                .bind(parent)
+                .fetch_all(db.pool())
+                .await?
+            }
+            None => {
+                sqlx::query_as(
+                    r#"
+                    SELECT uuid, name, description, level_id, parent_level_id, child_level_id,
+                           path, url, mapping, reference, node_kind, country_code, p_code,
+                           site_equivalence_uid
+                    FROM hierarchy_nodes
+                    WHERE parent_uuid IS NULL AND is_active = 1
+                    ORDER BY path ASC
+                    "#,
+                )
+                .fetch_all(db.pool())
+                .await?
+            }
+        };
+        Ok(rows)
+    }
+
+    /// Resolves the 1:1 Organization Site equivalence for a Camp / Block / Sub-Block node.
+    pub async fn get_camp_site_equivalence(
+        db: &Database,
+        geo_node_uuid: &str,
+    ) -> AppResult<Option<SiteLineage>> {
+        let site_uid: Option<String> = sqlx::query_scalar(
+            "SELECT site_equivalence_uid FROM hierarchy_nodes WHERE uuid = ?1 AND is_active = 1",
+        )
+        .bind(geo_node_uuid)
+        .fetch_optional(db.pool())
+        .await?
+        .flatten();
+
+        match site_uid {
+            Some(uid) => Ok(Some(Self::get_site_lineage(db, &uid).await?)),
+            None => Ok(None),
+        }
+    }
+
+    pub async fn list_deployment_profiles(db: &Database) -> AppResult<Vec<DeploymentProfile>> {
+        let rows = sqlx::query_as(
+            r#"
+            SELECT uid, profile_code, organization_name, country_iso, scale_mode,
+                   site_equivalence_level, enable_camp_subhierarchy,
+                   enable_bd_core_r4_bridge, enable_dicom_imaging, enable_gs1_logistics,
+                   is_active
+            FROM deployment_profiles
+            ORDER BY is_active DESC, profile_code ASC
+            "#,
+        )
+        .fetch_all(db.pool())
+        .await?;
+        Ok(rows)
+    }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct HierarchyNode {
+    pub uuid: String,
+    pub name: String,
+    pub description: String,
+    pub level_id: String,
+    pub parent_level_id: Option<String>,
+    pub child_level_id: Option<String>,
+    pub path: String,
+    pub url: Option<String>,
+    pub mapping: Option<String>,
+    pub reference: Option<String>,
+    pub node_kind: String,
+    pub country_code: String,
+    pub p_code: Option<String>,
+    pub site_equivalence_uid: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, sqlx::FromRow)]
+#[serde(rename_all = "camelCase")]
+pub struct DeploymentProfile {
+    pub uid: String,
+    pub profile_code: String,
+    pub organization_name: String,
+    pub country_iso: String,
+    pub scale_mode: String,
+    pub site_equivalence_level: String,
+    pub enable_camp_subhierarchy: i64,
+    pub enable_bd_core_r4_bridge: i64,
+    pub enable_dicom_imaging: i64,
+    pub enable_gs1_logistics: i64,
+    pub is_active: i64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DeploymentProfilesFile {
+    active_profile_id: String,
+    profiles: Vec<DeploymentProfileSeedItem>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DeploymentProfileSeedItem {
+    profile_id: String,
+    organization_name: String,
+    country_iso: String,
+    scale_mode: String,
+    site_equivalence_level: String,
+    enable_camp_subhierarchy: bool,
+    standards: DeploymentProfileStandardsSeed,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct DeploymentProfileStandardsSeed {
+    #[serde(default)]
+    enable_bd_core_r4_bridge: bool,
+    #[serde(default)]
+    enable_dicom_imaging: bool,
+    #[serde(default)]
+    enable_gs1_logistics: bool,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct HierarchyNodesSeedFile {
+    nodes: Vec<HierarchyNodeSeedItem>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+struct HierarchyNodeSeedItem {
+    uuid: String,
+    name: String,
+    description: String,
+    level_id: String,
+    parent_level_id: Option<String>,
+    child_level_id: Option<String>,
+    path: String,
+    url: Option<String>,
+    mapping: Option<String>,
+    reference: Option<String>,
+}
+

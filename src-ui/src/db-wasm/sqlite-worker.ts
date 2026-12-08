@@ -14,32 +14,54 @@ type WasmDbInstance = InstanceType<Sqlite3Static['oo1']['DB']>;
 
 const workerScope = globalThis as unknown as DedicatedWorkerGlobalScope;
 
-let db: WasmDbInstance | null = null;
-let storageMode: 'opfs' | 'memory' = 'memory';
+/**
+ * Strict Zero-Persistent-Browser-PHI Architecture:
+ * - `refDb` (OPFS `/zarish-nonphi-reference.sqlite3` or `:memory:`): stores ONLY non-PHI
+ *   clinical terminologies (WHO ICD-11 MMS, SNOMED CT GPS, LOINC, DICOM, GS1/EML).
+ * - `phiMemDb` (ALWAYS `:memory:`): holds volatile session-scoped patient/beneficiary
+ *   search indexes and is wiped immediately on logout or user switch via `CLEAR_PHI_CACHE`.
+ */
+let refDb: WasmDbInstance | null = null;
+let phiMemDb: WasmDbInstance | null = null;
+let refStorageMode: 'opfs' | 'memory' = 'memory';
 
 const SEED_TERMINOLOGY: CachedTerminologyRow[] = [
-  { uid: 'ZH-GL-TERM-000001', system: 'http://hl7.org/fhir/sid/icd-10', code: 'A09', display: 'Infectious gastroenteritis and acute watery diarrhea', displayBn: 'তীব্র ডায়রিয়া ও গ্যাস্ট্রোএন্টেরাইটিস', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000002', system: 'http://hl7.org/fhir/sid/icd-10', code: 'J06.9', display: 'Acute upper respiratory infection, unspecified', displayBn: 'তীব্র শ্বাসনালীর সংক্রমণ', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000003', system: 'http://hl7.org/fhir/sid/icd-10', code: 'J18.9', display: 'Pneumonia, unspecified organism', displayBn: 'সন্দেহভাজন নিউমোনিয়া', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000004', system: 'http://hl7.org/fhir/sid/icd-10', code: 'R50.9', display: 'Fever, unspecified', displayBn: 'অনির্দিষ্ট জ্বর', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000005', system: 'http://hl7.org/fhir/sid/icd-10', code: 'B54', display: 'Unspecified malaria', displayBn: 'সন্দেহভাজন ম্যালেরিয়া', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000006', system: 'http://hl7.org/fhir/sid/icd-10', code: 'E43', display: 'Unspecified severe protein-energy malnutrition (SAM)', displayBn: 'তীব্র অপুষ্টি', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000007', system: 'http://hl7.org/fhir/sid/icd-10', code: 'I10', display: 'Essential (primary) hypertension', displayBn: 'উচ্চ রক্তচাপ', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000008', system: 'http://hl7.org/fhir/sid/icd-10', code: 'E11.9', display: 'Type 2 diabetes mellitus without complications', displayBn: 'টাইপ ২ ডায়াবেটিস', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000009', system: 'http://hl7.org/fhir/sid/icd-10', code: 'O80', display: 'Encounter for full-term uncomplicated delivery / obstetric care', displayBn: 'প্রসূতি ও গর্ভকালীন সেবা', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000010', system: 'http://hl7.org/fhir/sid/icd-10', code: 'B05.9', display: 'Measles without complication', displayBn: 'হাম', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000011', system: 'http://hl7.org/fhir/sid/icd-10', code: 'A15.0', display: 'Tuberculosis of lung (Pulmonary TB)', displayBn: 'ফুসফুসের যক্ষ্মা', category: 'ICD-10' },
-  { uid: 'ZH-GL-TERM-000012', system: 'http://loinc.org', code: '8310-5', display: 'Body temperature', displayBn: 'শরীরের তাপমাত্রা', category: 'LOINC' },
-  { uid: 'ZH-GL-TERM-000013', system: 'http://loinc.org', code: '8867-4', display: 'Heart rate', displayBn: 'হৃৎস্পন্দন', category: 'LOINC' },
-  { uid: 'ZH-GL-TERM-000014', system: 'http://loinc.org', code: '9279-1', display: 'Respiratory rate', displayBn: 'শ্বাস-প্রশ্বাসের হার', category: 'LOINC' },
-  { uid: 'ZH-GL-TERM-000015', system: 'http://loinc.org', code: '2708-6', display: 'Oxygen saturation in Arterial blood (SpO2)', displayBn: 'অক্সিজেন মাত্রা SpO2', category: 'LOINC' },
-  { uid: 'ZH-GL-TERM-000016', system: 'http://loinc.org', code: '56072-2', display: 'Mid-upper arm circumference (MUAC)', displayBn: 'বাহুর মধ্যভাগের পরিমাপ', category: 'LOINC' },
-  { uid: 'ZH-GL-TERM-000017', system: 'http://loinc.org', code: '15074-8', display: 'Random blood glucose [Moles/volume]', displayBn: 'রক্তের শর্করা', category: 'LOINC' },
+  // WHO ICD-11 MMS (Primary Diagnostic Coding Standard)
+  { uid: 'ZH-GL-TERM-000001', system: 'http://id.who.int/icd/release/11/mms', code: '1A00', display: 'Cholera / Acute watery diarrhoea (ICD-10: A00/A09)', displayBn: 'কলেরা / তীব্র পানিবাহিত ডায়রিয়া', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000002', system: 'http://id.who.int/icd/release/11/mms', code: '1A40', display: 'Gastroenteritis or colitis of infectious origin (ICD-10: A09)', displayBn: 'সংক্রামক গ্যাস্ট্রোএন্টেরাইটিস / ডায়রিয়া', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000003', system: 'http://id.who.int/icd/release/11/mms', code: 'CA07.0', display: 'Acute upper respiratory infection, unspecified (ICD-10: J06.9)', displayBn: 'তীব্র শ্বাসনালীর সংক্রমণ', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000004', system: 'http://id.who.int/icd/release/11/mms', code: 'CA40.Z', display: 'Pneumonia, organism unspecified (ICD-10: J18.9)', displayBn: 'সন্দেহভাজন নিউমোনিয়া', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000005', system: 'http://id.who.int/icd/release/11/mms', code: 'MG26', display: 'Fever of other or unknown origin (ICD-10: R50.9)', displayBn: 'অনির্দিষ্ট জ্বর', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000006', system: 'http://id.who.int/icd/release/11/mms', code: '1F4Z', display: 'Malaria, unspecified (ICD-10: B54)', displayBn: 'সন্দেহভাজন ম্যালেরিয়া', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000007', system: 'http://id.who.int/icd/release/11/mms', code: '1D2Z', display: 'Dengue, unspecified (ICD-10: A97)', displayBn: 'ডেঙ্গু জ্বর', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000008', system: 'http://id.who.int/icd/release/11/mms', code: '5B51', display: 'Wasting / Severe acute malnutrition (SAM) (ICD-10: E43)', displayBn: 'তীব্র অপুষ্টি (SAM)', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000009', system: 'http://id.who.int/icd/release/11/mms', code: 'BA00', display: 'Essential hypertension (ICD-10: I10)', displayBn: 'উচ্চ রক্তচাপ', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000010', system: 'http://id.who.int/icd/release/11/mms', code: '5A11', display: 'Type 2 diabetes mellitus (ICD-10: E11.9)', displayBn: 'টাইপ ২ ডায়াবেটিস', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000011', system: 'http://id.who.int/icd/release/11/mms', code: 'QA43', display: 'Antenatal / obstetric health care contact (ICD-10: Z34/O80)', displayBn: 'গর্ভকালীন ও প্রসূতি সেবা', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000012', system: 'http://id.who.int/icd/release/11/mms', code: '1F03', display: 'Measles (ICD-10: B05.9)', displayBn: 'হাম (সন্দেহভাজন/নিশ্চিত)', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000013', system: 'http://id.who.int/icd/release/11/mms', code: '1B10', display: 'Tuberculosis of the respiratory system (ICD-10: A15.0)', displayBn: 'ফুসফুসের যক্ষ্মা', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000014', system: 'http://id.who.int/icd/release/11/mms', code: '1C1G', display: 'Acute jaundice syndrome / Viral hepatitis (ICD-10: B15/B17.2)', displayBn: 'তীব্র জন্ডিস সিনড্রোম / হেপাটাইটিস', category: 'ICD-11' },
+  { uid: 'ZH-GL-TERM-000015', system: 'http://id.who.int/icd/release/11/mms', code: 'ND56', display: 'Unspecified trauma or acute injury (ICD-10: T14.90)', displayBn: 'তীব্র আঘাত বা ট্রমা', category: 'ICD-11' },
+  // SNOMED CT Global Patient Set (GPS) — Allergies & Clinical Findings
+  { uid: 'ZH-GL-TERM-000021', system: 'http://snomed.info/sct', code: '91936005', display: 'Allergy to penicillin', displayBn: 'পেনিসিলিন অ্যালার্জি', category: 'SNOMED-GPS' },
+  { uid: 'ZH-GL-TERM-000022', system: 'http://snomed.info/sct', code: '91939003', display: 'Allergy to sulfonamide', displayBn: 'সালফোনামাইড অ্যালার্জি', category: 'SNOMED-GPS' },
+  { uid: 'ZH-GL-TERM-000023', system: 'http://snomed.info/sct', code: '293586001', display: 'Allergy to aspirin / NSAID', displayBn: 'অ্যাসপিরিন অ্যালার্জি', category: 'SNOMED-GPS' },
+  { uid: 'ZH-GL-TERM-000024', system: 'http://snomed.info/sct', code: '418634005', display: 'Allergic reaction to substance', displayBn: 'অ্যালার্জিক প্রতিক্রিয়া', category: 'SNOMED-GPS' },
+  { uid: 'ZH-GL-TERM-000025', system: 'http://snomed.info/sct', code: '195967001', display: 'Asthma', displayBn: 'অ্যাজমা / হাঁপানি', category: 'SNOMED-GPS' },
+  // LOINC — Vitals, Anthropometry & Laboratory Panels
+  { uid: 'ZH-GL-TERM-000031', system: 'http://loinc.org', code: '8310-5', display: 'Body temperature', displayBn: 'শরীরের তাপমাত্রা', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000032', system: 'http://loinc.org', code: '8867-4', display: 'Heart rate', displayBn: 'হৃৎস্পন্দন', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000033', system: 'http://loinc.org', code: '9279-1', display: 'Respiratory rate', displayBn: 'শ্বাস-প্রশ্বাসের হার', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000034', system: 'http://loinc.org', code: '2708-6', display: 'Oxygen saturation in Arterial blood (SpO2)', displayBn: 'অক্সিজেন মাত্রা SpO2', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000035', system: 'http://loinc.org', code: '56072-2', display: 'Mid-upper arm circumference (MUAC)', displayBn: 'বাহুর মধ্যভাগের পরিমাপ', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000036', system: 'http://loinc.org', code: '15074-8', display: 'Random blood glucose [Moles/volume]', displayBn: 'রক্তের শর্করা', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000037', system: 'http://loinc.org', code: '58410-2', display: 'Complete blood count (CBC) panel', displayBn: 'কমপ্লিট ব্লাড কাউন্ট (CBC)', category: 'LOINC' },
+  { uid: 'ZH-GL-TERM-000038', system: 'http://loinc.org', code: '51587-4', display: 'Malaria rapid diagnostic test (RDT)', displayBn: 'ম্যালেরিয়া র‍্যাপিড টেস্ট (RDT)', category: 'LOINC' },
 ];
 
-async function initDatabase(): Promise<WasmCacheStats> {
-  if (db) {
-    return readStats(db);
+async function initDatabases(): Promise<WasmCacheStats> {
+  if (refDb && phiMemDb) {
+    return readStats(refDb, phiMemDb);
   }
 
   const sqlite3 = await sqlite3InitModule({
@@ -47,22 +69,42 @@ async function initDatabase(): Promise<WasmCacheStats> {
     printErr: () => {},
   });
 
+  // 1. Non-PHI Reference DB (OPFS when available, never stores patient/beneficiary PII)
   if (sqlite3.oo1.OpfsDb) {
     try {
-      db = new sqlite3.oo1.OpfsDb('/zarish-edge-cache.sqlite3');
-      storageMode = 'opfs';
+      refDb = new sqlite3.oo1.OpfsDb('/zarish-nonphi-reference.sqlite3');
+      refStorageMode = 'opfs';
     } catch {
-      db = new sqlite3.oo1.DB(':memory:');
-      storageMode = 'memory';
+      refDb = new sqlite3.oo1.DB(':memory:');
+      refStorageMode = 'memory';
     }
   } else {
-    db = new sqlite3.oo1.DB(':memory:');
-    storageMode = 'memory';
+    refDb = new sqlite3.oo1.DB(':memory:');
+    refStorageMode = 'memory';
   }
 
-  db.exec(`
+  refDb.exec(`
     PRAGMA journal_mode = WAL;
     PRAGMA synchronous = NORMAL;
+    PRAGMA temp_store = MEMORY;
+
+    CREATE TABLE IF NOT EXISTS wasm_terminology_cache (
+      uid TEXT PRIMARY KEY,
+      system TEXT NOT NULL,
+      code TEXT NOT NULL,
+      display TEXT NOT NULL,
+      display_bn TEXT,
+      category TEXT NOT NULL,
+      search_text TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_wasm_terminology_search
+      ON wasm_terminology_cache (system, search_text);
+  `);
+
+  // 2. Volatile In-Memory PHI Index (strictly ':memory:', wiped on logout)
+  phiMemDb = new sqlite3.oo1.DB(':memory:');
+  phiMemDb.exec(`
     PRAGMA temp_store = MEMORY;
 
     CREATE TABLE IF NOT EXISTS wasm_patients_cache (
@@ -95,19 +137,6 @@ async function initDatabase(): Promise<WasmCacheStats> {
     CREATE INDEX IF NOT EXISTS idx_wasm_beneficiaries_site_search
       ON wasm_beneficiaries_cache (site_uid, search_text);
 
-    CREATE TABLE IF NOT EXISTS wasm_terminology_cache (
-      uid TEXT PRIMARY KEY,
-      system TEXT NOT NULL,
-      code TEXT NOT NULL,
-      display TEXT NOT NULL,
-      display_bn TEXT,
-      category TEXT NOT NULL,
-      search_text TEXT NOT NULL
-    );
-
-    CREATE INDEX IF NOT EXISTS idx_wasm_terminology_search
-      ON wasm_terminology_cache (system, search_text);
-
     CREATE TABLE IF NOT EXISTS wasm_offline_mutations (
       id TEXT PRIMARY KEY,
       mfe_id TEXT NOT NULL,
@@ -124,20 +153,36 @@ async function initDatabase(): Promise<WasmCacheStats> {
   `);
 
   const existingTerms = Number(
-    db.selectValue('SELECT COUNT(*) FROM wasm_terminology_cache') ?? 0,
+    refDb.selectValue('SELECT COUNT(*) FROM wasm_terminology_cache') ?? 0,
   );
   if (existingTerms === 0) {
-    upsertTerminologyRows(db, SEED_TERMINOLOGY);
+    upsertTerminologyRows(refDb, SEED_TERMINOLOGY);
   }
 
-  return readStats(db);
+  return readStats(refDb, phiMemDb);
 }
 
-function requireDb(): WasmDbInstance {
-  if (!db) {
-    throw new Error('SQLite-WASM worker is not initialized');
+function requireRefDb(): WasmDbInstance {
+  if (!refDb) {
+    throw new Error('SQLite-WASM reference DB is not initialized');
   }
-  return db;
+  return refDb;
+}
+
+function requirePhiMemDb(): WasmDbInstance {
+  if (!phiMemDb) {
+    throw new Error('SQLite-WASM volatile PHI memory cache is not initialized');
+  }
+  return phiMemDb;
+}
+
+function clearVolatilePhiCache(instance: WasmDbInstance): boolean {
+  instance.exec(`
+    DELETE FROM wasm_patients_cache;
+    DELETE FROM wasm_beneficiaries_cache;
+    DELETE FROM wasm_offline_mutations;
+  `);
+  return true;
 }
 
 function upsertPatientsRows(instance: WasmDbInstance, rows: CachedPatientRow[]): number {
@@ -337,7 +382,7 @@ function searchPatients(
   return {
     rows,
     elapsedMs: Number((performance.now() - t0).toFixed(2)),
-    storageMode,
+    storageMode: 'memory',
   };
 }
 
@@ -383,7 +428,7 @@ function searchBeneficiaries(
   return {
     rows,
     elapsedMs: Number((performance.now() - t0).toFixed(2)),
-    storageMode,
+    storageMode: 'memory',
   };
 }
 
@@ -427,25 +472,30 @@ function searchTerminology(
   return {
     rows,
     elapsedMs: Number((performance.now() - t0).toFixed(2)),
-    storageMode,
+    storageMode: refStorageMode,
   };
 }
 
-function readStats(instance: WasmDbInstance): WasmCacheStats {
-  const patientCount = Number(instance.selectValue('SELECT COUNT(*) FROM wasm_patients_cache') ?? 0);
+function readStats(refInstance: WasmDbInstance, phiInstance: WasmDbInstance): WasmCacheStats {
+  const patientCount = Number(
+    phiInstance.selectValue('SELECT COUNT(*) FROM wasm_patients_cache') ?? 0,
+  );
   const beneficiaryCount = Number(
-    instance.selectValue('SELECT COUNT(*) FROM wasm_beneficiaries_cache') ?? 0,
+    phiInstance.selectValue('SELECT COUNT(*) FROM wasm_beneficiaries_cache') ?? 0,
   );
   const terminologyCount = Number(
-    instance.selectValue('SELECT COUNT(*) FROM wasm_terminology_cache') ?? 0,
+    refInstance.selectValue('SELECT COUNT(*) FROM wasm_terminology_cache') ?? 0,
   );
   const optimisticQueueCount = Number(
-    instance.selectValue("SELECT COUNT(*) FROM wasm_offline_mutations WHERE sync_state = 'QUEUED_OFFLINE'") ?? 0,
+    phiInstance.selectValue(
+      "SELECT COUNT(*) FROM wasm_offline_mutations WHERE sync_state = 'QUEUED_OFFLINE'",
+    ) ?? 0,
   );
 
   return {
     initialized: true,
-    storageMode,
+    storageMode: refStorageMode,
+    phiStorageMode: 'memory',
     patientCount,
     beneficiaryCount,
     terminologyCount,
@@ -528,34 +578,37 @@ workerScope.onmessage = async (event: MessageEvent<WorkerCommand>) => {
     let payload: unknown;
     switch (cmd.type) {
       case 'INIT':
-        payload = await initDatabase();
+        payload = await initDatabases();
         break;
       case 'UPSERT_PATIENTS':
-        payload = upsertPatientsRows(requireDb(), cmd.rows);
+        payload = upsertPatientsRows(requirePhiMemDb(), cmd.rows);
         break;
       case 'SEARCH_PATIENTS':
-        payload = searchPatients(requireDb(), cmd.siteUid, cmd.query, cmd.limit);
+        payload = searchPatients(requirePhiMemDb(), cmd.siteUid, cmd.query, cmd.limit);
         break;
       case 'UPSERT_BENEFICIARIES':
-        payload = upsertBeneficiariesRows(requireDb(), cmd.rows);
+        payload = upsertBeneficiariesRows(requirePhiMemDb(), cmd.rows);
         break;
       case 'SEARCH_BENEFICIARIES':
-        payload = searchBeneficiaries(requireDb(), cmd.siteUid, cmd.query, cmd.limit);
+        payload = searchBeneficiaries(requirePhiMemDb(), cmd.siteUid, cmd.query, cmd.limit);
         break;
       case 'UPSERT_TERMINOLOGY':
-        payload = upsertTerminologyRows(requireDb(), cmd.rows);
+        payload = upsertTerminologyRows(requireRefDb(), cmd.rows);
         break;
       case 'SEARCH_TERMINOLOGY':
-        payload = searchTerminology(requireDb(), cmd.query, cmd.system, cmd.limit);
+        payload = searchTerminology(requireRefDb(), cmd.query, cmd.system, cmd.limit);
         break;
       case 'RECORD_OPTIMISTIC':
-        payload = recordOptimisticMutation(requireDb(), cmd.row);
+        payload = recordOptimisticMutation(requirePhiMemDb(), cmd.row);
         break;
       case 'LIST_OPTIMISTIC':
-        payload = listOptimisticMutations(requireDb(), cmd.siteUid, cmd.mfeId, cmd.limit);
+        payload = listOptimisticMutations(requirePhiMemDb(), cmd.siteUid, cmd.mfeId, cmd.limit);
+        break;
+      case 'CLEAR_PHI_CACHE':
+        payload = clearVolatilePhiCache(requirePhiMemDb());
         break;
       case 'STATS':
-        payload = readStats(requireDb());
+        payload = readStats(requireRefDb(), requirePhiMemDb());
         break;
     }
     response = { id: cmd.id, ok: true, payload };

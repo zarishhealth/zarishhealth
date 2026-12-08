@@ -100,11 +100,109 @@ pub struct ResourceScope {
     pub department_uid: Option<String>,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RbacSeedFile {
+    policies: Vec<RbacSeedEntry>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RbacSeedEntry {
+    role: String,
+    domain: String,
+    resource: String,
+    action: String,
+    scope_tier: String,
+    effect: String,
+}
+
 /// Role-Based and Attribute-Based Access Control enforcement engine
 /// scoped to `site_uid` and `department_uid`.
 pub struct RbacService;
 
 impl RbacService {
+    /// Idempotently seeds the declarative 11-role RBAC/ABAC matrix from `config/rbac-policies.seed.json`.
+    pub async fn seed_from_json(
+        db: &Database,
+        country_code: &str,
+        seed_json: &str,
+    ) -> AppResult<usize> {
+        let parsed: RbacSeedFile = serde_json::from_str(seed_json)?;
+        let mut grouped: std::collections::BTreeMap<(String, String, String), (Vec<String>, ScopeLevel)> =
+            std::collections::BTreeMap::new();
+
+        for entry in parsed.policies {
+            if !entry.effect.eq_ignore_ascii_case("ALLOW") {
+                continue;
+            }
+            let role = entry.role.trim().to_ascii_uppercase();
+            let domain = entry.domain.trim().to_ascii_uppercase();
+            let resource = entry.resource.trim().to_string();
+            let normalized_scope = match entry.scope_tier.trim().to_ascii_uppercase().as_str() {
+                "ORG" => "ORGANIZATION",
+                other => other,
+            };
+            let scope = ScopeLevel::parse(normalized_scope)?;
+
+            let expanded_actions: Vec<&str> = match entry.action.trim().to_ascii_uppercase().as_str() {
+                "*" => vec!["*"],
+                "READ" => vec!["READ"],
+                "WRITE" => vec!["CREATE", "UPDATE"],
+                "CREATE" => vec!["CREATE"],
+                "UPDATE" => vec!["UPDATE"],
+                "DELETE" => vec!["DELETE"],
+                "APPROVE" => vec!["APPROVE"],
+                "EXPORT" => vec!["EXPORT"],
+                _ => continue,
+            };
+
+            let bucket = grouped
+                .entry((role, domain, resource))
+                .or_insert_with(|| (Vec::new(), scope));
+            bucket.1 = scope;
+            for act in expanded_actions {
+                if !bucket.0.iter().any(|existing| existing == act) {
+                    bucket.0.push(act.to_string());
+                }
+            }
+        }
+
+        let mut tx = db.pool().begin().await?;
+        let mut count = 0_usize;
+
+        for ((role, domain, resource), (actions_upper, scope)) in grouped {
+            let actions_json = serde_json::to_string(&actions_upper)?;
+            let seed_key = format!("{role}::{domain}::{resource}");
+            let uid = CanonicalUid::deterministic(country_code, "RBAC", &seed_key)?;
+
+            sqlx::query(
+                r#"
+                INSERT INTO rbac_policies (
+                    uid, role_code, domain, resource_type, actions_json, scope_level
+                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                ON CONFLICT(role_code, domain, resource_type)
+                DO UPDATE SET
+                    actions_json = excluded.actions_json,
+                    scope_level = excluded.scope_level,
+                    updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+                "#,
+            )
+            .bind(uid.as_str())
+            .bind(&role)
+            .bind(&domain)
+            .bind(&resource)
+            .bind(&actions_json)
+            .bind(scope.as_str())
+            .execute(&mut *tx)
+            .await?;
+            count += 1;
+        }
+
+        tx.commit().await?;
+        Ok(count)
+    }
+
     pub async fn upsert_policy(
         db: &Database,
         actor_uid: &str,

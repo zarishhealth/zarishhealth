@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/lab-order-requisition.json",
+  "title": "Laboratory Order Requisition",
+  "x-zh-form": {
+    "formId": "zh-form-lab-order-requisition",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "ServiceRequest",
+    "targetMfe": "zh-mfe-lab-orders",
+    "labels": {
+      "en": "Laboratory Order Requisition",
+      "bn": "ল্যাবরেটরি পরীক্ষা অর্ডার ফর্ম"
+    }
+  },
+  "type": "object",
+  "required": [
+    "loinc_panel_code",
+    "specimen_type",
+    "priority",
+    "clinical_indication"
+  ],
+  "properties": {
+    "loinc_panel_code": {
+      "type": "string",
+      "enum": ["718-7", "51587-4", "2345-7", "62462-7", "48345-3", "75377-2", "24356-8"],
+      "x-zh-labels": { "en": "Laboratory Test / Panel (LOINC)", "bn": "ল্যাব পরীক্ষার নাম (LOINC)" },
+      "x-zh-options": {
+        "718-7": { "en": "718-7 — Hemoglobin (CBC / Point-of-Care)", "bn": "হিমোগ্লোবিন (Hb)" },
+        "51587-4": { "en": "51587-4 — Malaria RDT (Pf / Pan)", "bn": "ম্যালেরিয়া আরডিটি (RDT)" },
+        "2345-7": { "en": "2345-7 — Serum / Blood Glucose", "bn": "রক্তের শর্করা (গ্লুকোজ)" },
+        "62462-7": { "en": "62462-7 — Dengue NS1 Antigen RDT", "bn": "ডেঙ্গু NS1 পরীক্ষা" },
+        "48345-3": { "en": "48345-3 — HIV 1+2 Rapid Antibody", "bn": "এইচআইভি র‍্যাপিড টেস্ট" },
+        "75377-2": { "en": "75377-2 — GeneXpert MTB/RIF Sputum", "bn": "জিন-এক্সপার্ট টিবি পরীক্ষা" },
+        "24356-8": { "en": "24356-8 — Urinalysis Dipstick Complete", "bn": "প্রস্রাব রুটিন পরীক্ষা" }
+      },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "dynamic", "display": "Laboratory ServiceRequest LOINC" }
+    },
+    "specimen_type": {
+      "type": "string",
+      "enum": ["WHOLE_BLOOD", "CAPILLARY_PRICK", "SPUTUM", "STOOL", "URINE", "THROAT_SWAB"],
+      "x-zh-labels": { "en": "Specimen Type", "bn": "নমুনার ধরন" },
+      "x-zh-options": {
+        "WHOLE_BLOOD": { "en": "Venous Whole Blood", "bn": "শিরার রক্ত" },
+        "CAPILLARY_PRICK": { "en": "Capillary Fingerprick", "bn": "আঙুলের রক্ত" },
+        "SPUTUM": { "en": "Sputum (TB / AFB)", "bn": "কফ (যক্ষ্মা)" },
+        "STOOL": { "en": "Stool / Rectal Swab (Cholera RDT)", "bn": "মল নমুনা" },
+        "URINE": { "en": "Midstream Urine", "bn": "প্রস্রাব" },
+        "THROAT_SWAB": { "en": "Throat Swab (Diphtheria)", "bn": "গলার সোয়াব" }
+      }
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["ROUTINE", "URGENT", "STAT"],
+      "default": "ROUTINE",
+      "x-zh-labels": { "en": "Order Priority", "bn": "অর্ডারের জরুরিতা" },
+      "x-zh-options": {
+        "ROUTINE": { "en": "Routine", "bn": "সাধারণ" },
+        "URGENT": { "en": "Urgent (< 2h)", "bn": "জরুরি" },
+        "STAT": { "en": "STAT — Immediate Critical", "bn": "তাৎক্ষণিক (STAT)" }
+      }
+    },
+    "clinical_indication": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 300,
+      "x-zh-labels": { "en": "Clinical Indication / Suspected ICD-11 Diagnosis", "bn": "পরীক্ষার ক্লিনিক্যাল কারণ" }
+    },
+    "external_referral_lab": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-labels": { "en": "Requires Sample Transport to External Reference Lab?", "bn": "নমুনা বাইরের রেফারেন্স ল্যাবে পাঠাতে হবে কি?" }
+    },
+    "reference_lab_name": {
+      "type": "string",
+      "maxLength": 140,
+      "x-zh-labels": { "en": "Destination Reference Laboratory (e.g., IEDCR / CXB Field Lab)", "bn": "রেফারেন্স ল্যাবরেটরির নাম" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "reference_lab_name",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "external_referral_lab",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

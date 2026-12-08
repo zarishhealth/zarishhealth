@@ -1,13 +1,11 @@
 import { createLifecycleBridge, optimisticWrite } from '@mfes/_shared/workspace-helper';
-import { BUNDLED_FORMS } from '@shell/config-data';
+import { resolveLiveFormSchema } from '@shell/config-data';
 import type { FormRenderer } from '@shell/form-renderer';
 import type { AppContext } from '@shell/types';
 
 const bridge = createLifecycleBridge('zh-mfe-ngo-assessments', async (container: HTMLElement, context: AppContext) => {
   let formHandle: FormRenderer | null = null;
-  const schema = BUNDLED_FORMS.find(
-    (f) => f['x-zh-form'].formId === 'zh-form-household-assessment',
-  );
+  const schema = await resolveLiveFormSchema(context.apiClient, 'zh-form-household-assessment');
 
   if (!schema) {
     container.textContent = 'Household assessment schema not found.';

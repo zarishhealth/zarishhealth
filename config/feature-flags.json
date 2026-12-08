@@ -1,0 +1,42 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/feature-flags-v1.json",
+  "version": "1.0.0",
+  "security": {
+    "sqlcipherAtRestEncryption": true,
+    "opfsNonPhiReferenceOnly": true,
+    "volatileRamPhiCacheOnly": true,
+    "clearPhiOnLogoutOrUserSwitch": true,
+    "minFieldSecretLength": 6,
+    "minAdminSecretLength": 10,
+    "maxFailedLoginAttempts": 5,
+    "lockoutBaseSeconds": 30,
+    "lockoutMaxSeconds": 900,
+    "enforceRouteLevelRbac": true
+  },
+  "standards": {
+    "icd11MmsPrimary": true,
+    "icd10CrosswalkEnabled": true,
+    "snomedCtGpsEnabled": true,
+    "loincUcumEnabled": true,
+    "fhirR5Native": true,
+    "bdCoreFhirR4Bridge": true,
+    "hl7IpsExport": true,
+    "hl7V2LabProfile": true,
+    "dicomWebMetadata": true,
+    "gs1DataMatrixLogistics": true,
+    "whoIehkKitUnpacking": true,
+    "whoEwarsSurveillance": true
+  },
+  "offlineSync": {
+    "probeIntervalSeconds": 15,
+    "transactionBundleBatchSize": 50,
+    "conflictResolutionMode": "MANUAL_CLINICAL_RECONCILIATION",
+    "encryptedBackupFormat": "AES-256-GCM-ZHBAK"
+  },
+  "ui": {
+    "supportedLocales": ["en", "bn"],
+    "defaultLocale": "en",
+    "sunlightHighContrastDefault": true,
+    "touchTargetMinPx": 48
+  }
+}

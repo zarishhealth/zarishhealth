@@ -121,10 +121,28 @@ impl GdriveBackupWorker {
         ));
         let temp_db_str = temp_db.to_string_lossy().into_owned();
 
-        sqlx::query("VACUUM INTO ?1")
-            .bind(&temp_db_str)
-            .execute(db.pool())
-            .await?;
+        if db.is_encrypted_at_rest() {
+            // Export a clean portable SQLite snapshot (key='') immediately before AES-256-GCM
+            // outer encryption so disaster recovery succeeds on replacement hardware without
+            // requiring the destroyed device's OS keyring master key.
+            let mut conn = db.pool().acquire().await?;
+            sqlx::query("ATTACH DATABASE ?1 AS plaintext KEY ''")
+                .bind(&temp_db_str)
+                .execute(&mut *conn)
+                .await?;
+            let export_res = sqlx::query("SELECT sqlcipher_export('plaintext')")
+                .execute(&mut *conn)
+                .await;
+            let _ = sqlx::query("DETACH DATABASE plaintext")
+                .execute(&mut *conn)
+                .await;
+            export_res?;
+        } else {
+            sqlx::query("VACUUM INTO ?1")
+                .bind(&temp_db_str)
+                .execute(db.pool())
+                .await?;
+        }
 
         let db_bytes = tokio::fs::read(&temp_db).await?;
         let _ = tokio::fs::remove_file(&temp_db).await;

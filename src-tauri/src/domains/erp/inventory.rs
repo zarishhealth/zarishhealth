@@ -201,6 +201,7 @@ impl InventoryService {
               AND item_code = ?2
               AND quantity_on_hand > 0
               AND expiry_date >= ?3
+              AND is_quarantined = 0
             ORDER BY expiry_date ASC, uid ASC
             "#,
         )
@@ -422,5 +423,152 @@ impl InventoryService {
                 }
             }
         })
+    }
+
+    /// Parses GS1-128 / GS1 DataMatrix healthcare barcodes using Application Identifiers:
+    /// `(01)` 14-digit GTIN, `(17)` Expiry `YYMMDD`, `(10)` Batch/Lot, `(21)` Serial.
+    pub fn parse_gs1_barcode(raw: &str) -> AppResult<Gs1ParsedBarcode> {
+        let cleaned = raw.trim();
+        if cleaned.is_empty() {
+            return Err(AppError::Validation("GS1 barcode string cannot be empty".to_string()));
+        }
+
+        let mut gtin: Option<String> = None;
+        let mut expiry_iso: Option<String> = None;
+        let mut batch_number: Option<String> = None;
+        let mut serial_number: Option<String> = None;
+
+        if cleaned.contains("(01)") || cleaned.contains("(17)") || cleaned.contains("(10)") {
+            let mut rest = cleaned;
+            while let Some(open) = rest.find('(') {
+                let after_open = &rest[open + 1..];
+                let Some(close) = after_open.find(')') else {
+                    break;
+                };
+                let ai = &after_open[..close];
+                let value_start = &after_open[close + 1..];
+                let next_open = value_start.find('(').unwrap_or(value_start.len());
+                let val = value_start[..next_open].trim();
+
+                match ai {
+                    "01" if val.len() == 14 && val.chars().all(|c| c.is_ascii_digit()) => {
+                        gtin = Some(val.to_string());
+                    }
+                    "17" if val.len() == 6 && val.chars().all(|c| c.is_ascii_digit()) => {
+                        let yy = &val[0..2];
+                        let mm = &val[2..4];
+                        let dd = if &val[4..6] == "00" { "28" } else { &val[4..6] };
+                        expiry_iso = Some(format!("20{yy}-{mm}-{dd}"));
+                    }
+                    "10" if !val.is_empty() => {
+                        batch_number = Some(val.to_string());
+                    }
+                    "21" if !val.is_empty() => {
+                        serial_number = Some(val.to_string());
+                    }
+                    _ => {}
+                }
+
+                rest = &value_start[next_open..];
+            }
+        }
+
+        if gtin.is_none() && batch_number.is_none() {
+            return Err(AppError::Validation(
+                "Unrecognized GS1 barcode format; expected (01) GTIN, (17) Expiry, (10) Lot".to_string(),
+            ));
+        }
+
+        Ok(Gs1ParsedBarcode {
+            gtin,
+            expiry_date: expiry_iso,
+            batch_number,
+            serial_number,
+        })
+    }
+
+    /// Flags a batch as quarantined (e.g., following a +2°C..+8°C cold-chain excursion)
+    /// so FEFO dispensing cannot allocate compromised stock.
+    pub async fn quarantine_cold_chain_batch(
+        db: &Database,
+        site_uid: &str,
+        batch_uid: &str,
+        actor_uid: &str,
+        reason: &str,
+    ) -> AppResult<()> {
+        CanonicalUid::parse(site_uid)?;
+        CanonicalUid::parse(batch_uid)?;
+        let mut mutation = db.begin_atomic().await?;
+
+        let updated = sqlx::query(
+            r#"
+            UPDATE erp_inventory_batches
+            SET is_quarantined = 1,
+                updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')
+            WHERE uid = ?1 AND site_uid = ?2
+            "#,
+        )
+        .bind(batch_uid)
+        .bind(site_uid)
+        .execute(&mut **mutation.tx())
+        .await?;
+
+        if updated.rows_affected() == 0 {
+            return Err(AppError::NotFound(format!(
+                "inventory batch '{batch_uid}' not found at site '{site_uid}'"
+            )));
+        }
+
+        let payload = serde_json::json!({
+            "batch_uid": batch_uid,
+            "is_quarantined": true,
+            "reason": reason,
+        });
+
+        mutation
+            .record_mutation(
+                MutationRecord {
+                    site_uid,
+                    actor_uid,
+                    domain: DomainKind::Erp,
+                    action: "INVENTORY_COLD_CHAIN_QUARANTINE",
+                    resource_type: "InventoryBatch",
+                    resource_id: batch_uid,
+                    operation: SyncOperation::Update,
+                    payload_json: &payload,
+                    audit_details_json: &payload,
+                },
+                None,
+            )
+            .await?;
+
+        mutation.commit().await?;
+        Ok(())
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Gs1ParsedBarcode {
+    pub gtin: Option<String>,
+    pub expiry_date: Option<String>,
+    pub batch_number: Option<String>,
+    pub serial_number: Option<String>,
+}
+
+#[cfg(test)]
+mod gs1_tests {
+    use super::*;
+
+    #[test]
+    fn parses_gs1_healthcare_datamatrix_barcode() {
+        let parsed = InventoryService::parse_gs1_barcode(
+            "(01)08901234560015(17)280630(10)AMX-2026B(21)SN99812",
+        )
+        .expect("parse gs1");
+        assert_eq!(parsed.gtin.as_deref(), Some("08901234560015"));
+        assert_eq!(parsed.expiry_date.as_deref(), Some("2028-06-30"));
+        assert_eq!(parsed.batch_number.as_deref(), Some("AMX-2026B"));
+        assert_eq!(parsed.serial_number.as_deref(), Some("SN99812"));
     }
 }

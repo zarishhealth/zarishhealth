@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/condition-allergy-consent.json",
+  "title": "Drug Allergy, Chronic Condition & Patient Consent",
+  "x-zh-form": {
+    "formId": "zh-form-condition-allergy-consent",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "AllergyIntolerance",
+    "targetMfe": "zh-mfe-widget-conditions",
+    "labels": {
+      "en": "Drug Allergy, Chronic Condition & Consent",
+      "bn": "ওষুধের অ্যালার্জি, দীর্ঘমেয়াদী রোগ ও সম্মতি"
+    }
+  },
+  "type": "object",
+  "required": [
+    "substance_snomed_code",
+    "criticality",
+    "reaction_manifestation",
+    "data_sharing_consent_status"
+  ],
+  "properties": {
+    "substance_snomed_code": {
+      "type": "string",
+      "enum": ["91936005", "387406002", "294505008", "91935009", "NONE_KNOWN"],
+      "x-zh-labels": { "en": "Allergen / Substance (SNOMED CT GPS)", "bn": "অ্যালার্জেন / ওষুধ (SNOMED CT)" },
+      "x-zh-options": {
+        "91936005": { "en": "91936005 — Penicillin / Beta-Lactam Allergy", "bn": "পেনিসিলিন অ্যালার্জি" },
+        "387406002": { "en": "387406002 — Sulfonamide Allergy", "bn": "সালফোনামাইড অ্যালার্জি" },
+        "294505008": { "en": "294505008 — NSAID / Aspirin Allergy", "bn": "ব্যথানাশক (NSAID) অ্যালার্জি" },
+        "91935009": { "en": "91935009 — Peanut / RUTF Allergy", "bn": "বাদাম / RUTF অ্যালার্জি" },
+        "NONE_KNOWN": { "en": "No Known Drug Allergies (NKDA)", "bn": "কোনো পরিচিত অ্যালার্জি নেই" }
+      },
+      "x-zh-terminology": { "system": "http://snomed.info/sct", "code": "dynamic", "display": "AllergyIntolerance substance" }
+    },
+    "criticality": {
+      "type": "string",
+      "enum": ["low", "high", "unable-to-assess"],
+      "x-zh-labels": { "en": "Allergy Criticality (FHIR R5)", "bn": "অ্যালার্জির তীব্রতা" },
+      "x-zh-options": {
+        "low": { "en": "Low (Mild rash / GI upset)", "bn": "কম (মৃদু র‍্যাশ)" },
+        "high": { "en": "High (Anaphylaxis / Hard Pharmacy Prescribing Block)", "bn": "উচ্চ (মারাত্মক — ওষুধ নিষিদ্ধ)" },
+        "unable-to-assess": { "en": "Unable to Assess", "bn": "নির্ণয় অযোগ্য" }
+      }
+    },
+    "reaction_manifestation": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 250,
+      "x-zh-labels": { "en": "Documented Reaction Manifestation", "bn": "অ্যালার্জির লক্ষণ" }
+    },
+    "data_sharing_consent_status": {
+      "type": "string",
+      "enum": ["GRANTED_CARE_AND_REFERRAL", "GRANTED_CARE_ONLY", "WITHHELD"],
+      "x-zh-labels": { "en": "Patient Consent for Inter-Facility IPS Referral & Surveillance", "bn": "তথ্য আদান-প্রদানে রোগীর সম্মতি" },
+      "x-zh-options": {
+        "GRANTED_CARE_AND_REFERRAL": { "en": "Consent Granted for Clinical Care & Hospital Referral", "bn": "চিকিৎসা ও রেফারেলের জন্য সম্মতি প্রদত্ত" },
+        "GRANTED_CARE_ONLY": { "en": "Site-Only Clinical Care (No External Sharing)", "bn": "শুধুমাত্র এই ক্লিনিকের জন্য সম্মতি" },
+        "WITHHELD": { "en": "Consent Withheld / Restricted", "bn": "সম্মতি প্রদান করা হয়নি" }
+      }
+    }
+  }
+}

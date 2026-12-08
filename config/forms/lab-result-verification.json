@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/lab-result-verification.json",
+  "title": "Laboratory Result & HL7 v2 Critical Verification",
+  "x-zh-form": {
+    "formId": "zh-form-lab-result-verification",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "DiagnosticReport",
+    "targetMfe": "zh-mfe-lab-results",
+    "labels": {
+      "en": "Laboratory Result & Critical Value Verification",
+      "bn": "ল্যাবরেটরি ফলাফল ও জরুরি মান যাচাই"
+    }
+  },
+  "type": "object",
+  "required": [
+    "specimen_barcode",
+    "loinc_code",
+    "result_value",
+    "interpretation_flag",
+    "hl7_oru_status"
+  ],
+  "properties": {
+    "specimen_barcode": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 64,
+      "x-zh-labels": { "en": "Specimen Accession Barcode", "bn": "নমুনার বারকোড নম্বর" }
+    },
+    "loinc_code": {
+      "type": "string",
+      "enum": ["718-7", "51587-4", "2345-7", "62462-7", "75377-2"],
+      "x-zh-labels": { "en": "Analyte LOINC Code", "bn": "পরীক্ষার LOINC কোড" },
+      "x-zh-options": {
+        "718-7": { "en": "718-7 — Hemoglobin (g/dL)", "bn": "হিমোগ্লোবিন (g/dL)" },
+        "51587-4": { "en": "51587-4 — Malaria RDT", "bn": "ম্যালেরিয়া RDT" },
+        "2345-7": { "en": "2345-7 — Blood Glucose (mg/dL)", "bn": "ব্লাড গ্লুকোজ (mg/dL)" },
+        "62462-7": { "en": "62462-7 — Dengue NS1", "bn": "ডেঙ্গু NS1" },
+        "75377-2": { "en": "75377-2 — GeneXpert MTB/RIF", "bn": "জিন-এক্সপার্ট টিবি" }
+      },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "dynamic", "display": "DiagnosticReport analyte" }
+    },
+    "result_value": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "x-zh-labels": { "en": "Result Value (Numeric or Qualitative)", "bn": "পরীক্ষার ফলাফল" }
+    },
+    "unit_ucum": {
+      "type": "string",
+      "maxLength": 32,
+      "x-zh-labels": { "en": "UCUM Unit (e.g., g/dL, mg/dL, {pos/neg})", "bn": "একক (UCUM)" }
+    },
+    "interpretation_flag": {
+      "type": "string",
+      "enum": ["NORMAL", "ABNORMAL", "CRITICAL_PANIC"],
+      "x-zh-labels": { "en": "Clinical Interpretation Flag", "bn": "ফলাফলের মূল্যায়ন" },
+      "x-zh-options": {
+        "NORMAL": { "en": "N — Normal / Negative", "bn": "স্বাভাবিক / নেগেটিভ" },
+        "ABNORMAL": { "en": "A — Abnormal / Positive", "bn": "অস্বাভাবিক / পজিটিভ" },
+        "CRITICAL_PANIC": { "en": "HH/LL — CRITICAL PANIC VALUE (Notify Clinician Immediately)", "bn": "গুরুতর বিপজ্জনক মান (তাৎক্ষণিক জানান)" }
+      }
+    },
+    "hl7_oru_status": {
+      "type": "string",
+      "enum": ["PRELIMINARY", "FINAL", "CORRECTED"],
+      "default": "FINAL",
+      "x-zh-labels": { "en": "HL7 v2 ORU / FHIR Report Status", "bn": "রিপোর্টের অবস্থা" },
+      "x-zh-options": {
+        "PRELIMINARY": { "en": "P — Preliminary", "bn": "প্রাথমিক" },
+        "FINAL": { "en": "F — Final Verified", "bn": "চূড়ান্ত যাচাইকৃত" },
+        "CORRECTED": { "en": "C — Corrected", "bn": "সংশোধিত" }
+      }
+    },
+    "critical_clinician_notified": {
+      "type": "string",
+      "maxLength": 140,
+      "x-zh-labels": { "en": "Clinician Notified for Critical Value (Name & Time)", "bn": "জরুরি ফলাফল জানানো চিকিৎসকের নাম ও সময়" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "critical_clinician_notified",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "interpretation_flag",
+        "operator": "EQ",
+        "value": "CRITICAL_PANIC"
+      }
+    }
+  ]
+}

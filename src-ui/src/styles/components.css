@@ -676,3 +676,51 @@
   gap: var(--space-4);
 }
 
+/* Multi-Section Form Headings & Specialized Field Widgets */
+.zh-form-section-heading {
+  margin: var(--space-3) 0 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.zh-geo-cascade {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.zh-geo-cascade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.zh-geo-badge,
+.zh-gs1-status {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--status-info-border);
+  background-color: var(--status-info-bg);
+  color: var(--status-info-fg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.zh-toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.zh-stack-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+

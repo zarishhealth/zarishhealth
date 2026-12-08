@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/erp-petty-cash-voucher.json",
+  "title": "Field Site Petty Cash & Expense Voucher",
+  "x-zh-form": {
+    "formId": "zh-form-erp-petty-cash-voucher",
+    "version": "1.0.0",
+    "domain": "ERP",
+    "fhirResourceType": "Basic",
+    "targetMfe": "zh-mfe-erp-finance",
+    "labels": {
+      "en": "Field Site Petty Cash & Expense Voucher",
+      "bn": "ফিল্ড সাইট পেটি ক্যাশ ও ব্যয়ের ভাউচার"
+    }
+  },
+  "type": "object",
+  "required": [
+    "voucher_date",
+    "expense_category",
+    "amount",
+    "currency",
+    "payee_name",
+    "receipt_attached"
+  ],
+  "properties": {
+    "voucher_date": {
+      "type": "string",
+      "format": "date",
+      "x-zh-labels": { "en": "Transaction Date", "bn": "লেনদেনের তারিখ" }
+    },
+    "expense_category": {
+      "type": "string",
+      "enum": ["PATIENT_REFERRAL_TRANSPORT", "GENERATOR_FUEL", "CLINIC_UTILITIES", "EMERGENCY_MEDICAL_PURCHASE", "CHW_STIPEND"],
+      "x-zh-labels": { "en": "Expense Ledger Category", "bn": "ব্যয়ের খাত" },
+      "x-zh-options": {
+        "PATIENT_REFERRAL_TRANSPORT": { "en": "Emergency Patient Referral Transport", "bn": "জরুরি রোগী পরিবহন" },
+        "GENERATOR_FUEL": { "en": "Generator / Cold Chain Fuel", "bn": "জেনারেটর জ্বালানি" },
+        "CLINIC_UTILITIES": { "en": "Clinic Maintenance & Cleaning Supplies", "bn": "ক্লিনিক রক্ষণাবেক্ষণ" },
+        "EMERGENCY_MEDICAL_PURCHASE": { "en": "Emergency Local Medical Purchase", "bn": "জরুরি স্থানীয় মেডিকেল ক্রয়" },
+        "CHW_STIPEND": { "en": "Community Volunteer / CHW Daily Allowance", "bn": "কমিউনিটি ভলান্টিয়ার ভাতা" }
+      }
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 500000,
+      "x-zh-labels": { "en": "Voucher Amount", "bn": "টাকার পরিমাণ" }
+    },
+    "currency": {
+      "type": "string",
+      "enum": ["BDT", "USD"],
+      "default": "BDT",
+      "x-zh-labels": { "en": "Currency", "bn": "মুদ্রা" }
+    },
+    "payee_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120,
+      "x-zh-labels": { "en": "Payee / Vendor Name", "bn": "প্রাপকের নাম" }
+    },
+    "receipt_attached": {
+      "type": "boolean",
+      "default": true,
+      "x-zh-labels": { "en": "Original Vendor Receipt Scanned & Attached?", "bn": "মূল রসিদ সংযুক্ত করা হয়েছে কি?" }
+    },
+    "missing_receipt_memo": {
+      "type": "string",
+      "maxLength": 300,
+      "x-zh-labels": { "en": "Missing Receipt Memo Signed by Site Lead", "bn": "রসিদ না থাকার ব্যাখ্যা" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "missing_receipt_memo",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "receipt_attached",
+        "operator": "EQ",
+        "value": false
+      }
+    }
+  ]
+}

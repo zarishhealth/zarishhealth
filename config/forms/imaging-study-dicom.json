@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/imaging-study-dicom.json",
+  "title": "Diagnostic Imaging & DICOMweb Study Metadata",
+  "x-zh-form": {
+    "formId": "zh-form-imaging-study-dicom",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "ImagingStudy",
+    "targetMfe": "zh-mfe-patient-chart",
+    "labels": {
+      "en": "Diagnostic Imaging & DICOM Study Record",
+      "bn": "রেডিওলজি ও DICOM ইমেজিং রেকর্ড"
+    }
+  },
+  "type": "object",
+  "required": [
+    "dicom_modality",
+    "body_site_snomed",
+    "study_instance_uid",
+    "findings_summary"
+  ],
+  "properties": {
+    "dicom_modality": {
+      "type": "string",
+      "enum": ["DX", "US", "CR", "CT", "MR"],
+      "x-zh-labels": { "en": "DICOM Modality Code", "bn": "ইমেজিং মোডালিটি (DICOM)" },
+      "x-zh-options": {
+        "DX": { "en": "DX — Digital Radiography (Chest X-Ray / TB)", "bn": "ডিজিটাল এক্স-রে (DX)" },
+        "US": { "en": "US — Point-of-Care Ultrasound (Obstetric / FAST)", "bn": "আল্ট্রাসাউন্ড (US)" },
+        "CR": { "en": "CR — Computed Radiography", "bn": "কম্পিউটেড রেডিওগ্রাফি (CR)" },
+        "CT": { "en": "CT — Computed Tomography", "bn": "সিটি স্ক্যান (CT)" },
+        "MR": { "en": "MR — Magnetic Resonance", "bn": "এমআরআই (MR)" }
+      },
+      "x-zh-terminology": { "system": "http://dicom.nema.org/resources/ontology/DCM", "code": "dynamic", "display": "DICOM Modality" }
+    },
+    "body_site_snomed": {
+      "type": "string",
+      "enum": ["51185008", "818983003", "35039007", "66019005"],
+      "x-zh-labels": { "en": "Anatomical Body Site (SNOMED CT GPS)", "bn": "শারীরিক অবস্থান (SNOMED CT)" },
+      "x-zh-options": {
+        "51185008": { "en": "51185008 — Thorax / Chest", "bn": "বক্ষ (Chest)" },
+        "818983003": { "en": "818983003 — Abdomen", "bn": "পেট (Abdomen)" },
+        "35039007": { "en": "35039007 — Uterus / Obstetric Pelvis", "bn": "জরায়ু / গর্ভকালীন পেলভিস" },
+        "66019005": { "en": "66019005 — Extremity / Limb", "bn": "হাত বা পা" }
+      },
+      "x-zh-terminology": { "system": "http://snomed.info/sct", "code": "dynamic", "display": "SNOMED CT body site" }
+    },
+    "study_instance_uid": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 128,
+      "x-zh-labels": { "en": "DICOM StudyInstanceUID (OID)", "bn": "DICOM StudyInstanceUID" }
+    },
+    "series_instance_uid": {
+      "type": "string",
+      "maxLength": 128,
+      "x-zh-labels": { "en": "DICOM SeriesInstanceUID", "bn": "DICOM SeriesInstanceUID" }
+    },
+    "dicomweb_endpoint": {
+      "type": "string",
+      "maxLength": 240,
+      "x-zh-labels": { "en": "Optional Local PACS / DICOMweb WADO-RS Endpoint", "bn": "স্থানীয় PACS / DICOMweb লিংক (ঐচ্ছিক)" }
+    },
+    "findings_summary": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 1200,
+      "x-zh-labels": { "en": "Structured Radiology / Ultrasound Findings", "bn": "রেডিওলজি / আল্ট্রাসাউন্ড ফলাফল" }
+    }
+  }
+}

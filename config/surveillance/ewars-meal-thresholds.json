@@ -1,0 +1,103 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/ewars-meal-thresholds-v1.json",
+  "version": "1.0.0",
+  "reportingFramework": "WHO EWARS-in-a-Box & DHIS2 Humanitarian Weekly SitRep",
+  "verificationSlaHours": 48,
+  "syndromes": [
+    {
+      "syndromeCode": "AWD_CHOLERA",
+      "icd11Code": "1A00",
+      "nameEn": "Acute Watery Diarrhoea / Suspected Cholera",
+      "nameBn": "তীব্র পাতলা পায়খানা / সন্দেহজনক কলেরা",
+      "reportingUrgency": "IMMEDIATE",
+      "weeklyAlertThreshold": 1,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "ABD_SHIGELLA",
+      "icd11Code": "1A02",
+      "nameEn": "Acute Bloody Diarrhoea (Dysentery)",
+      "nameBn": "রক্ত আমাশয়",
+      "reportingUrgency": "WEEKLY_THRESHOLD",
+      "weeklyAlertThreshold": 5,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "DIPHTHERIA",
+      "icd11Code": "1C17",
+      "nameEn": "Suspected Diphtheria",
+      "nameBn": "সন্দেহজনক ডিপথেরিয়া",
+      "reportingUrgency": "IMMEDIATE",
+      "weeklyAlertThreshold": 1,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "MEASLES",
+      "icd11Code": "1F03",
+      "nameEn": "Suspected Measles / Rash & Fever",
+      "nameBn": "সন্দেহজনক হাম",
+      "reportingUrgency": "IMMEDIATE",
+      "weeklyAlertThreshold": 1,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "DENGUE",
+      "icd11Code": "1D2Z",
+      "nameEn": "Suspected Dengue Fever",
+      "nameBn": "সন্দেহজনক ডেঙ্গু জ্বর",
+      "reportingUrgency": "WEEKLY_THRESHOLD",
+      "weeklyAlertThreshold": 3,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "MALARIA_PF",
+      "icd11Code": "1F40",
+      "nameEn": "Confirmed Malaria (P. falciparum)",
+      "nameBn": "নিশ্চিত ম্যালেরিয়া",
+      "reportingUrgency": "WEEKLY_THRESHOLD",
+      "weeklyAlertThreshold": 3,
+      "outbreakVerificationRequired": true
+    },
+    {
+      "syndromeCode": "ARI_PNEUMONIA",
+      "icd11Code": "CA40",
+      "nameEn": "Acute Respiratory Infection / Pneumonia",
+      "nameBn": "তীব্র শ্বাসতন্ত্রের সংক্রমণ / নিউমোনিয়া",
+      "reportingUrgency": "WEEKLY_THRESHOLD",
+      "weeklyAlertThreshold": 25,
+      "outbreakVerificationRequired": false
+    }
+  ],
+  "mealIndicators": [
+    {
+      "indicatorCode": "IND-OPD-01",
+      "dhis2DataElement": "ZH_OPD_CONSULTATIONS_TOTAL",
+      "nameEn": "Total Outpatient Consultations (Age & Sex Disaggregated)",
+      "targetMonthly": 2500
+    },
+    {
+      "indicatorCode": "IND-ANC-04",
+      "dhis2DataElement": "ZH_MATERNAL_ANC4_COVERAGE",
+      "nameEn": "Pregnant Women Completing 4+ ANC Visits",
+      "targetMonthly": 180
+    },
+    {
+      "indicatorCode": "IND-CMAM-SAM",
+      "dhis2DataElement": "ZH_NUTRITION_SAM_ADMISSIONS",
+      "nameEn": "Children 6-59m Admitted for Severe Acute Malnutrition (MUAC < 11.5cm)",
+      "targetMonthly": 60
+    },
+    {
+      "indicatorCode": "IND-EPI-MR1",
+      "dhis2DataElement": "ZH_EPI_MEASLES_RUBELLA_D1",
+      "nameEn": "Children 9-11m Receiving MR-1 Immunization",
+      "targetMonthly": 140
+    },
+    {
+      "indicatorCode": "IND-CHW-REF",
+      "dhis2DataElement": "ZH_CHW_URGENT_REFERRALS_COMPLETED",
+      "nameEn": "Urgent CHW Household Referrals Completed at Clinic within 24h",
+      "targetMonthly": 120
+    }
+  ]
+}

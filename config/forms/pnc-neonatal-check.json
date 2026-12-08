@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zarishhealth.org/forms/pnc-neonatal-check.json",
+  "title": "Postnatal Care (PNC) & Neonatal Check",
+  "x-zh-form": {
+    "formId": "zh-form-pnc-neonatal-check",
+    "version": "1.0.0",
+    "domain": "EHR",
+    "fhirResourceType": "Observation",
+    "targetMfe": "zh-mfe-care-programs",
+    "labels": {
+      "en": "Postnatal Care (PNC) & Neonatal Check",
+      "bn": "প্রসবোত্তর সেবা (PNC) ও নবজাতক পরীক্ষা"
+    }
+  },
+  "x-zh-sections": [
+    { "id": "maternal", "labels": { "en": "Maternal Postpartum Screen", "bn": "মায়ের প্রসবোত্তর পরীক্ষা" } },
+    { "id": "neonatal", "labels": { "en": "Neonatal Health & Danger Signs", "bn": "নবজাতকের স্বাস্থ্য ও বিপদ চিহ্ন" } }
+  ],
+  "type": "object",
+  "required": [
+    "days_postpartum",
+    "delivery_location",
+    "maternal_bleeding_excessive",
+    "newborn_weight_grams",
+    "exclusive_breastfeeding",
+    "neonatal_danger_signs"
+  ],
+  "properties": {
+    "days_postpartum": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 42,
+      "x-zh-section": "maternal",
+      "x-zh-labels": { "en": "Days Postpartum (0–42 Days)", "bn": "প্রসবের পর দিন সংখ্যা" }
+    },
+    "delivery_location": {
+      "type": "string",
+      "enum": ["CAMP_PHC", "HOSPITAL", "HOME_SBA", "HOME_UNASSISTED"],
+      "x-zh-section": "maternal",
+      "x-zh-labels": { "en": "Place of Delivery", "bn": "প্রসবের স্থান" },
+      "x-zh-options": {
+        "CAMP_PHC": { "en": "Camp Primary Health Center / Maternity", "bn": "ক্যাম্প স্বাস্থ্য কেন্দ্র" },
+        "HOSPITAL": { "en": "Secondary / District Hospital", "bn": "হাসপাতাল" },
+        "HOME_SBA": { "en": "Home with Skilled Birth Attendant", "bn": "প্রশিক্ষিত ধাত্রীর সহায়তায় বাড়িতে" },
+        "HOME_UNASSISTED": { "en": "Home Unassisted / Traditional", "bn": "বাড়িতে সাধারণ প্রসব" }
+      }
+    },
+    "maternal_bleeding_excessive": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-section": "maternal",
+      "x-zh-labels": { "en": "Excessive Postpartum Bleeding (PPH)?", "bn": "অতিরিক্ত রক্তক্ষরণ আছে কি?" }
+    },
+    "maternal_temp_c": {
+      "type": "number",
+      "minimum": 34.0,
+      "maximum": 42.5,
+      "x-zh-section": "maternal",
+      "x-zh-unit": "Cel",
+      "x-zh-alertThresholds": { "high": 38.0, "criticalHigh": 39.5 },
+      "x-zh-labels": { "en": "Maternal Temperature (°C)", "bn": "মায়ের তাপমাত্রা (°C)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "8310-5", "display": "Body temperature" }
+    },
+    "newborn_weight_grams": {
+      "type": "integer",
+      "minimum": 700,
+      "maximum": 5500,
+      "x-zh-section": "neonatal",
+      "x-zh-unit": "g",
+      "x-zh-alertThresholds": { "criticalLow": 1800, "low": 2500 },
+      "x-zh-labels": { "en": "Newborn Weight (grams)", "bn": "নবজাতকের ওজন (গ্রাম)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "8339-4", "display": "Birth weight Measured" }
+    },
+    "apgar_5min": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10,
+      "x-zh-section": "neonatal",
+      "x-zh-alertThresholds": { "criticalLow": 7 },
+      "x-zh-labels": { "en": "APGAR Score at 5 Minutes (0–10)", "bn": "৫ মিনিটে অ্যাপগার স্কোর (০-১০)" },
+      "x-zh-terminology": { "system": "http://loinc.org", "code": "9274-2", "display": "5 minute Apgar Score" }
+    },
+    "umbilical_cord_clean": {
+      "type": "boolean",
+      "default": true,
+      "x-zh-section": "neonatal",
+      "x-zh-labels": { "en": "Umbilical Cord Clean & Chlorhexidine Applied?", "bn": "নাভি পরিষ্কার ও ক্লোরহেক্সিডিন প্রয়োগ করা হয়েছে কি?" }
+    },
+    "exclusive_breastfeeding": {
+      "type": "boolean",
+      "default": true,
+      "x-zh-section": "neonatal",
+      "x-zh-labels": { "en": "Exclusive Breastfeeding Initiated?", "bn": "শুধুমাত্র মায়ের দুধ খাওয়ানো হচ্ছে কি?" }
+    },
+    "neonatal_danger_signs": {
+      "type": "boolean",
+      "default": false,
+      "x-zh-section": "neonatal",
+      "x-zh-labels": { "en": "Neonatal Danger Signs (Poor Feeding, Fast Breathing, Hypothermia, Jaundice)?", "bn": "নবজাতকের কোনো বিপদ চিহ্ন আছে কি?" }
+    },
+    "neonatal_referral_note": {
+      "type": "string",
+      "maxLength": 400,
+      "x-zh-section": "neonatal",
+      "x-zh-labels": { "en": "Immediate Neonatal Stabilization / SCANU Referral Note", "bn": "নবজাতকের জরুরি রেফারেল নোট" }
+    }
+  },
+  "x-zh-skipLogic": [
+    {
+      "targetField": "neonatal_referral_note",
+      "action": "SHOW_AND_REQUIRE",
+      "condition": {
+        "field": "neonatal_danger_signs",
+        "operator": "EQ",
+        "value": true
+      }
+    }
+  ]
+}

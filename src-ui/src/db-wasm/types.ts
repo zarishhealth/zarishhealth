@@ -51,6 +51,7 @@ export interface WasmSearchResult<T> {
 export interface WasmCacheStats {
   initialized: boolean;
   storageMode: 'opfs' | 'memory';
+  phiStorageMode: 'memory';
   patientCount: number;
   beneficiaryCount: number;
   terminologyCount: number;
@@ -67,6 +68,7 @@ export type WorkerCommand =
   | { id: number; type: 'SEARCH_TERMINOLOGY'; query: string; system?: string; limit: number }
   | { id: number; type: 'RECORD_OPTIMISTIC'; row: OptimisticMutationRow }
   | { id: number; type: 'LIST_OPTIMISTIC'; siteUid: string; mfeId?: string; limit: number }
+  | { id: number; type: 'CLEAR_PHI_CACHE' }
   | { id: number; type: 'STATS' };
 
 export type WorkerResponse =

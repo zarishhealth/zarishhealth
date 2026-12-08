@@ -1,0 +1,76 @@
+{
+  "$schema": "https://zarishhealth.org/schemas/deployment-profiles-v1.json",
+  "version": "1.0.0",
+  "activeProfileId": "cpi-bangladesh-coxsbazar",
+  "profiles": [
+    {
+      "profileId": "minimal-clinic-starter",
+      "organizationName": "Independent Community Health Clinic",
+      "countryIso": "XX",
+      "scaleMode": "MINIMAL_CLINIC",
+      "description": "Zero-hardcoding minimal starter profile for a single stand-alone outpatient clinic or health post with Admin 0-2 administrative boundaries and optional scaling.",
+      "enabledTiers": ["ORG", "COUNTRY", "SITE"],
+      "geoAdminDepth": 2,
+      "enableCampSubhierarchy": false,
+      "siteEquivalenceLevel": "SITE",
+      "defaultSiteUid": "ZH-BD-SITE-000104",
+      "standards": {
+        "primaryDiagnosisSystem": "http://id.who.int/icd/release/11/mms",
+        "clinicalTerminologySystem": "http://snomed.info/sct",
+        "observationCodeSystem": "http://loinc.org",
+        "fhirVersion": "5.0.0",
+        "enableBdCoreR4Bridge": false,
+        "enableHl7IpsExport": true,
+        "enableDicomImaging": false,
+        "enableGs1Logistics": false,
+        "enableEwarsSurveillance": false
+      },
+      "enabledModules": [
+        "zh-mfe-auth",
+        "zh-mfe-hierarchy-manager",
+        "zh-mfe-admin-console",
+        "zh-mfe-form-builder",
+        "zh-mfe-offline-sync",
+        "zh-mfe-audit-viewer",
+        "zh-mfe-queue-board",
+        "zh-mfe-patient-search",
+        "zh-mfe-patient-registration",
+        "zh-mfe-patient-chart",
+        "zh-mfe-encounter-entry",
+        "zh-mfe-pharmacy-dispense",
+        "zh-mfe-erp-inventory"
+      ]
+    },
+    {
+      "profileId": "cpi-bangladesh-coxsbazar",
+      "organizationName": "Community Partners International",
+      "organizationCode": "CPI",
+      "countryIso": "BD",
+      "countryMissionName": "Bangladesh Country Mission",
+      "scaleMode": "HUMANITARIAN_MISSION",
+      "description": "Full-scale humanitarian deployment for Community Partners International (CPI) Bangladesh Mission covering Admin 0 to Admin 5 HDX COD-AB boundaries plus conditional Rohingya Camp -> Block -> Sub-Block operational hierarchy where Camp level maps 1:1 to Organization Site scope.",
+      "enabledTiers": ["ORG", "COUNTRY", "PROJECT", "DEPARTMENT", "SITE"],
+      "geoAdminDepth": 5,
+      "geoPackRef": "geo/bd-cpi-rohingya-hierarchy.json",
+      "enableCampSubhierarchy": true,
+      "campLevels": ["CAMP", "BLOCK", "SUB_BLOCK"],
+      "siteEquivalenceLevel": "CAMP",
+      "defaultSiteUid": "ZH-BD-SITE-000104",
+      "standards": {
+        "primaryDiagnosisSystem": "http://id.who.int/icd/release/11/mms",
+        "icd11FoundationSystem": "http://id.who.int/icd/entity",
+        "clinicalTerminologySystem": "http://snomed.info/sct",
+        "observationCodeSystem": "http://loinc.org",
+        "unitSystem": "http://unitsofmeasure.org",
+        "fhirVersion": "5.0.0",
+        "enableBdCoreR4Bridge": true,
+        "bdCoreIgProfile": "https://dghs.gov.bd/fhir/StructureDefinition/bd-patient",
+        "enableHl7IpsExport": true,
+        "enableDicomImaging": true,
+        "enableGs1Logistics": true,
+        "enableEwarsSurveillance": true
+      },
+      "enabledModules": ["*"]
+    }
+  ]
+}

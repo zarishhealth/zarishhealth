@@ -1,6 +1,8 @@
 import type { WasmEdgeCache } from '@db-wasm/client';
 import type { CachedTerminologyRow, LocaleCode } from '@db-wasm/types';
 import type { ZarishApiClient } from './api-client';
+import { BUNDLED_GEO_NODES, type GeoHierarchyNode } from './config-data';
+import { parseGs1Barcode } from './gs1';
 
 export type SkipOperator =
   | 'EQ'
@@ -53,8 +55,14 @@ export interface TerminologyBinding {
   display: string;
 }
 
+export interface ZarishSectionSpec {
+  id: string;
+  labels: Record<string, string>;
+}
+
 export interface ZarishFieldSchema {
   type: 'string' | 'number' | 'integer' | 'boolean';
+  format?: 'date' | 'date-time';
   enum?: string[];
   default?: unknown;
   readOnly?: boolean;
@@ -62,6 +70,8 @@ export interface ZarishFieldSchema {
   maxLength?: number;
   minimum?: number;
   maximum?: number;
+  'x-zh-section'?: string;
+  'x-zh-widget'?: 'geo-cascade' | 'gs1-barcode';
   'x-zh-unit'?: string;
   'x-zh-labels'?: Record<string, string>;
   'x-zh-options'?: Record<string, Record<string, string>>;
@@ -81,6 +91,7 @@ export interface ZarishFormSchema {
     targetMfe?: string;
     labels?: Record<string, string>;
   };
+  'x-zh-sections'?: ZarishSectionSpec[];
   type: 'object';
   required?: string[];
   properties: Record<string, ZarishFieldSchema>;
@@ -305,19 +316,60 @@ export class FormRenderer {
     form.className = 'zh-form';
     form.noValidate = true;
 
-    const grid = document.createElement('div');
-    grid.className = 'zh-form-grid';
+    const sections = this.schema['x-zh-sections'] ?? [];
+    const formBody = document.createElement('div');
+    formBody.className = 'zh-form';
 
-    for (const [name, field] of Object.entries(this.schema.properties)) {
-      const handle = this.buildFieldControl(name, field);
-      this.controls.set(name, handle);
-      grid.append(handle.wrapper);
+    if (sections.length > 0) {
+      const renderedKeys = new Set<string>();
+      for (const sec of sections) {
+        const secEntries = Object.entries(this.schema.properties).filter(
+          ([, f]) => f['x-zh-section'] === sec.id,
+        );
+        if (secEntries.length === 0) continue;
+
+        const secHeader = document.createElement('h3');
+        secHeader.className = 'zh-form-section-heading';
+        secHeader.textContent = sec.labels[this.locale] ?? sec.labels['en'] ?? sec.id;
+        formBody.append(secHeader);
+
+        const grid = document.createElement('div');
+        grid.className = 'zh-form-grid';
+        for (const [name, field] of secEntries) {
+          const handle = this.buildFieldControl(name, field);
+          this.controls.set(name, handle);
+          renderedKeys.add(name);
+          grid.append(handle.wrapper);
+        }
+        formBody.append(grid);
+      }
+
+      const remaining = Object.entries(this.schema.properties).filter(
+        ([k]) => !renderedKeys.has(k),
+      );
+      if (remaining.length > 0) {
+        const grid = document.createElement('div');
+        grid.className = 'zh-form-grid';
+        for (const [name, field] of remaining) {
+          const handle = this.buildFieldControl(name, field);
+          this.controls.set(name, handle);
+          grid.append(handle.wrapper);
+        }
+        formBody.append(grid);
+      }
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'zh-form-grid';
+      for (const [name, field] of Object.entries(this.schema.properties)) {
+        const handle = this.buildFieldControl(name, field);
+        this.controls.set(name, handle);
+        grid.append(handle.wrapper);
+      }
+      formBody.append(grid);
     }
 
     const actionsRow = document.createElement('div');
-    actionsRow.style.display = 'flex';
-    actionsRow.style.justifyContent = 'flex-end';
-    actionsRow.style.gap = '12px';
+    actionsRow.className = 'zh-form-actions';
 
     const resetBtn = document.createElement('button');
     resetBtn.type = 'button';
@@ -351,7 +403,7 @@ export class FormRenderer {
     this.submitBtnEl = submitBtn;
 
     actionsRow.append(resetBtn, submitBtn);
-    form.append(banner, grid, actionsRow);
+    form.append(banner, formBody, actionsRow);
 
     form.addEventListener('submit', async (evt) => {
       evt.preventDefault();
@@ -427,7 +479,7 @@ export class FormRenderer {
     if (term) {
       const termEl = document.createElement('span');
       termEl.className = 'zh-terminology-code';
-      termEl.textContent = `${term.system.includes('loinc') ? 'LOINC' : 'ICD-10'}:${term.code}`;
+      termEl.textContent = `${resolveTerminologyPrefix(term.system)}:${term.code}`;
       labelEl.append(termEl);
     }
 
@@ -509,6 +561,16 @@ export class FormRenderer {
         this.options.onChange?.(this.getValues());
       });
       inputEl = textarea;
+    } else if (field['x-zh-widget'] === 'geo-cascade') {
+      const built = this.buildGeoCascadeWidget(name, inputId);
+      controlContainer = built.container;
+      inputEl = built.hiddenInput;
+      wrapper.classList.add('zh-field-span-2');
+    } else if (field['x-zh-widget'] === 'gs1-barcode') {
+      const built = this.buildGs1BarcodeWidget(name, inputId);
+      controlContainer = built.container;
+      inputEl = built.input;
+      wrapper.classList.add('zh-field-span-2');
     } else {
       const input = document.createElement('input');
       input.className = field.type === 'number' || field.type === 'integer' ? 'zh-input zh-num' : 'zh-input';
@@ -524,6 +586,10 @@ export class FormRenderer {
         if (field.maximum !== undefined) {
           input.max = String(field.maximum);
         }
+      } else if (field.format === 'date') {
+        input.type = 'date';
+      } else if (field.format === 'date-time') {
+        input.type = 'datetime-local';
       } else {
         input.type = 'text';
       }
@@ -548,7 +614,7 @@ export class FormRenderer {
 
       inputEl = input;
 
-      // Attach ICD-10 / LOINC terminology autocomplete when field requests dynamic terminology
+      // Attach WHO ICD-11 / SNOMED CT / LOINC terminology autocomplete when field requests dynamic terminology
       if (field.type === 'string' && term?.code === 'dynamic') {
         controlContainer = this.wrapWithTerminologyAutocomplete(name, input, term.system);
       }
@@ -680,6 +746,147 @@ export class FormRenderer {
 
     wrap.append(input, menu);
     return wrap;
+  }
+
+  private buildGeoCascadeWidget(
+    fieldName: string,
+    inputId: string,
+  ): { container: HTMLElement; hiddenInput: HTMLInputElement } {
+    const wrap = document.createElement('div');
+    wrap.className = 'zh-geo-cascade';
+
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'text';
+    hiddenInput.id = inputId;
+    hiddenInput.name = fieldName;
+    hiddenInput.className = 'zh-input zh-num';
+    hiddenInput.readOnly = true;
+    hiddenInput.placeholder =
+      this.locale === 'bn'
+        ? 'অ্যাডমিন / ক্যাম্প-ব্লক-সাব-ব্লক নির্বাচন করুন'
+        : 'Select Admin 0-5 / Camp -> Block -> Sub-Block below';
+
+    const selectsRow = document.createElement('div');
+    selectsRow.className = 'zh-geo-cascade-row';
+
+    const badge = document.createElement('div');
+    badge.className = 'zh-geo-badge';
+    badge.hidden = true;
+
+    const nodes = BUNDLED_GEO_NODES;
+    const renderLevelSelects = (selectedChain: GeoHierarchyNode[]): void => {
+      selectsRow.replaceChildren();
+      let parentUuid: string | null = null;
+
+      for (let depth = 0; depth <= selectedChain.length; depth += 1) {
+        const candidates = nodes.filter((n) => n.parent_level_id === parentUuid);
+        if (candidates.length === 0) break;
+
+        const levelName = candidates[0]?.level_id ?? `LEVEL_${depth}`;
+        const sel = document.createElement('select');
+        sel.className = 'zh-select zh-select-compact';
+        sel.setAttribute('aria-label', levelName);
+
+        const placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = `-- ${levelName.replace('_', ' ')} --`;
+        sel.append(placeholder);
+
+        for (const node of candidates) {
+          const opt = document.createElement('option');
+          opt.value = node.uuid;
+          opt.textContent = node.reference ? `${node.name} (${node.reference})` : node.name;
+          sel.append(opt);
+        }
+
+        const chosen = selectedChain[depth];
+        if (chosen) {
+          sel.value = chosen.uuid;
+          parentUuid = chosen.uuid;
+        }
+
+        sel.addEventListener('change', () => {
+          const picked = candidates.find((n) => n.uuid === sel.value);
+          const nextChain = selectedChain.slice(0, depth);
+          if (picked) {
+            nextChain.push(picked);
+          }
+          const leaf = nextChain[nextChain.length - 1];
+          const pathVal = leaf?.path ?? '';
+          hiddenInput.value = pathVal;
+          this.values[fieldName] = pathVal;
+          if (leaf?.mapping && leaf.mapping.includes('-SITE-')) {
+            badge.textContent = `Camp = Organization Site Scope: ${leaf.mapping} (${leaf.reference ?? leaf.name})`;
+            badge.hidden = false;
+          } else {
+            badge.hidden = true;
+          }
+          renderLevelSelects(nextChain);
+          this.recomputeAndSync();
+          this.options.onChange?.(this.getValues());
+        });
+
+        selectsRow.append(sel);
+        if (!chosen) break;
+      }
+    };
+
+    const existingPath = typeof this.values[fieldName] === 'string' ? this.values[fieldName] : '';
+    const initialChain: GeoHierarchyNode[] = [];
+    if (existingPath) {
+      let leaf = nodes.find((n) => n.path === existingPath);
+      while (leaf) {
+        initialChain.unshift(leaf);
+        const pId = leaf.parent_level_id;
+        leaf = pId ? nodes.find((n) => n.uuid === pId) : undefined;
+      }
+      hiddenInput.value = existingPath;
+    }
+
+    renderLevelSelects(initialChain);
+    wrap.append(selectsRow, hiddenInput, badge);
+    return { container: wrap, hiddenInput };
+  }
+
+  private buildGs1BarcodeWidget(
+    fieldName: string,
+    inputId: string,
+  ): { container: HTMLElement; input: HTMLInputElement } {
+    const wrap = document.createElement('div');
+    wrap.className = 'zh-geo-cascade';
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = inputId;
+    input.name = fieldName;
+    input.className = 'zh-input zh-num';
+    input.placeholder = '(01)08901234560015(17)280630(10)LOT-2026A';
+
+    const status = document.createElement('div');
+    status.className = 'zh-gs1-status';
+    status.hidden = true;
+
+    input.addEventListener('input', () => {
+      this.values[fieldName] = input.value;
+      const parsed = parseGs1Barcode(input.value);
+      if (parsed) {
+        const patch: Record<string, unknown> = {};
+        if (parsed.gtin && this.controls.has('gtin_14')) patch['gtin_14'] = parsed.gtin;
+        if (parsed.expiryDate && this.controls.has('expiry_date')) patch['expiry_date'] = parsed.expiryDate;
+        if (parsed.batchNumber && this.controls.has('batch_number')) patch['batch_number'] = parsed.batchNumber;
+        if (Object.keys(patch).length > 0) {
+          this.setValues(patch);
+        }
+        status.textContent = `GS1 Parsed -> GTIN: ${parsed.gtin ?? '—'} · Exp: ${parsed.expiryDate ?? '—'} · Lot: ${parsed.batchNumber ?? '—'}`;
+        status.hidden = false;
+      } else {
+        status.hidden = true;
+      }
+      this.options.onChange?.(this.getValues());
+    });
+
+    wrap.append(input, status);
+    return { container: wrap, input };
   }
 
   private refreshFieldLocale(handle: FieldControlHandle): void {
@@ -816,6 +1023,25 @@ export class FormRenderer {
       handle.alertEl.textContent = '';
     }
   }
+}
+
+function resolveTerminologyPrefix(system: string): string {
+  if (system.includes('id.who.int/icd/release/11') || system.includes('id.who.int/icd/entity')) {
+    return 'ICD-11';
+  }
+  if (system.includes('snomed.info')) {
+    return 'SNOMED';
+  }
+  if (system.includes('loinc.org')) {
+    return 'LOINC';
+  }
+  if (system.includes('dicom.nema.org')) {
+    return 'DICOM';
+  }
+  if (system.includes('cvx')) {
+    return 'CVX';
+  }
+  return 'CODE';
 }
 
 export function evaluateCondition(

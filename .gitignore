@@ -1,7 +1,23 @@
+# Dependencies & Build Outputs
 node_modules/
+src-ui/node_modules/
 build/
 dist/
+src-ui/dist/
 coverage/
+
+# Rust / Tauri Native Build Artifacts
+src-tauri/target/
+src-tauri/gen/
+
+# Local Encrypted Databases & Disaster Recovery Archives
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.zhbak
+
+# OS & Environment Files
 .DS_Store
 *.log
 .env*
