@@ -45,7 +45,7 @@ base64 = "0.22"
 zeroize = "1.8"
 
 # Native OS Credential Vault Integration
-keyring = { version = "3.2", features = ["apple-native", "windows-native", "sync-secret-service"] }
+keyring = { version = "4.2", features = ["apple-native", "windows-native", "sync-secret-service"] }
 
 # Canonical Identifiers, Time, Error Handling & Observability
 uuid = { version = "1.10", features = ["v4", "serde"] }
