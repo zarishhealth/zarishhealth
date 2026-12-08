@@ -1,1 +1,81 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "../src-ui/src/styles/tokens.css";
+@import "../src-ui/src/styles/components.css";
+
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  --zh-bg-canvas: #02091c;
+  --zh-bg-surface: #0a1a34;
+  --zh-bg-surface-muted: #112447;
+  --zh-bg-surface-elevated: #0f2140;
+  --zh-border-subtle: #1e3a63;
+  --zh-border-strong: #325486;
+  --zh-text-primary: #f8fafc;
+  --zh-text-secondary: #cbd5e1;
+  --zh-text-muted: #94a3b8;
+  --zh-text-inverse: #02091c;
+  --zh-brand-primary: #3d97f7;
+  --zh-brand-primary-hover: #60a9f9;
+  --zh-brand-primary-soft: rgba(61, 151, 247, 0.16);
+  --zh-brand-secondary: #06b6d4;
+  --zh-focus-ring: 0 0 0 2px #02091c, 0 0 0 4px #3d97f7;
+}
+
+html,
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--zh-bg-canvas);
+  color: var(--zh-text-primary);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Harmonize embedded FormRenderer header/inputs cleanly inside the preview shell */
+.zh-preview-form-host .zh-form-root {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+
+.zh-preview-form-host .zh-form-header {
+  padding-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--zh-border-subtle);
+}
+
+.zh-preview-form-host .zh-form-section {
+  background: var(--zh-bg-surface);
+  border: 1px solid var(--zh-border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.zh-preview-form-host .zh-form-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--zh-text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.zh-preview-form-host input:focus-visible,
+.zh-preview-form-host select:focus-visible,
+.zh-preview-form-host textarea:focus-visible,
+.zh-preview-form-host button:focus-visible {
+  outline: 2px solid var(--zh-brand-primary);
+  outline-offset: 2px;
+}

@@ -169,7 +169,7 @@ class ZarishAppShell {
     const brand = document.createElement('a');
     brand.className = 'zh-brand-wordmark';
     brand.href = '#/ehr/queue';
-    brand.textContent = 'Zarish Health';
+    brand.textContent = 'ZarishHealth';
     brand.addEventListener('click', (evt) => {
       evt.preventDefault();
       void this.navigate(this.state.session ? this.state.manifest.shell.defaultRoute : '/auth/login');

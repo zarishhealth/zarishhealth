@@ -31,6 +31,10 @@ export default defineConfig(() => {
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
+        '@shell': path.resolve(__dirname, 'src-ui/src/shell'),
+        '@db-wasm': path.resolve(__dirname, 'src-ui/src/db-wasm'),
+        '@styles': path.resolve(__dirname, 'src-ui/src/styles'),
+        '@mfes': path.resolve(__dirname, 'src-ui/src/mfes'),
       },
     },
     server: {

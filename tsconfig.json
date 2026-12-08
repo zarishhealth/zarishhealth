@@ -19,6 +19,18 @@
     "paths": {
       "@/*": [
         "./*"
+      ],
+      "@shell/*": [
+        "./src-ui/src/shell/*"
+      ],
+      "@db-wasm/*": [
+        "./src-ui/src/db-wasm/*"
+      ],
+      "@styles/*": [
+        "./src-ui/src/styles/*"
+      ],
+      "@mfes/*": [
+        "./src-ui/src/mfes/*"
       ]
     },
     "allowImportingTsExtensions": true,

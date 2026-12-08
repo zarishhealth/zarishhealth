@@ -1,59 +1,110 @@
-/* Zarish Health Design System — High-Contrast Field & Low-Spec Monitor Tokens */
+/* ZarishHealth Official Design Tokens — Brand Kit v1.0.0 + Sunlight & Night Shift Accessibility */
 
 :root {
-  /* Typography */
-  --font-sans: 'Plus Jakarta Sans', 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  /* ---- Core ZarishHealth Brand Tokens ---- */
+  --zh-primary: #017cf5;          /* Zarish Blue */
+  --zh-primary-hover: #0163c4;    /* Blue 600 — WCAG AA 5.6:1 on white */
+  --zh-primary-active: #014a93;   /* Blue 700 — WCAG AAA 9.1:1 with white text */
+  --zh-accent: #10b981;           /* Vital Green — positive state / cross (<=10%, never white text on green) */
+  --zh-accent-alt: #06b6d4;       /* Care Teal — data & connectivity */
+  --zh-ink: #02091c;              /* Deep Navy */
+  --zh-surface: #f5f7fa;          /* Cloud */
+  --zh-on-brand: #ffffff;
 
-  /* 60% Neutral Sunlight Canvas */
-  --bg-canvas: #f8fafc;
+  /* ---- Full ZarishHealth Scale ---- */
+  --zh-blue-50: #e8f2fe;
+  --zh-blue-100: #cfe5fd;
+  --zh-blue-200: #9ecbfb;
+  --zh-blue-300: #6eb1f9;
+  --zh-blue-400: #3d97f7;
+  --zh-blue-500: #017cf5;
+  --zh-blue-600: #0163c4;
+  --zh-blue-700: #014a93;
+  --zh-blue-800: #003162;
+  --zh-blue-900: #001931;
+
+  --zh-navy-600: #1e3a63;
+  --zh-navy-700: #123055;
+  --zh-navy-800: #0a1a34;
+  --zh-navy-900: #02091c;
+
+  --zh-green-400: #34d399;
+  --zh-green-500: #10b981;
+  --zh-green-600: #059669;
+
+  --zh-teal-400: #22d3ee;
+  --zh-teal-500: #06b6d4;
+  --zh-teal-600: #0891b2;
+
+  --zh-slate-50: #f8fafc;
+  --zh-slate-100: #f1f5f9;
+  --zh-slate-200: #e2e8f0;
+  --zh-slate-300: #cbd5e1;
+  --zh-slate-400: #94a3b8;
+  --zh-slate-500: #64748b;
+  --zh-slate-600: #475569;
+  --zh-slate-700: #334155;
+  --zh-slate-800: #1e293b;
+  --zh-slate-900: #0f172a;
+
+  --zh-gradient-brand: linear-gradient(135deg, #017cf5 0%, #0148a8 100%);
+  --zh-gradient-network: linear-gradient(135deg, #02091c 0%, #061532 55%, #0a2247 100%);
+
+  /* ---- Typography (ZarishHealth Brand Kit: Inter + JetBrains Mono, offline-safe fallbacks) ---- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --zh-tracking-display: -0.015em;
+  --zh-tracking-caps: 0.08em;
+
+  /* ---- 60% Neutral Daylight Canvas ---- */
+  --bg-canvas: var(--zh-surface);
   --bg-surface: #ffffff;
-  --bg-surface-alt: #f1f5f9;
-  --bg-surface-hover: #e2e8f0;
+  --bg-surface-alt: var(--zh-slate-100);
+  --bg-surface-hover: var(--zh-slate-200);
 
-  /* 30% Structural Borders & High-Contrast Typography (WCAG AAA >= 7:1 primary) */
-  --text-primary: #090e1a;
-  --text-secondary: #1e293b;
-  --text-muted: #475569;
+  /* ---- 30% Structural Borders & High-Contrast Typography (18.9:1 Deep Navy on White) ---- */
+  --text-primary: var(--zh-ink);
+  --text-secondary: var(--zh-slate-800);
+  --text-muted: var(--zh-slate-600);
   --text-inverse: #ffffff;
 
-  --border-subtle: #cbd5e1;
-  --border-strong: #64748b;
-  --border-focus: #0f766e;
+  --border-subtle: var(--zh-slate-200);
+  --border-strong: var(--zh-slate-400);
+  --border-focus: var(--zh-primary);
 
-  /* 10% Clinical Teal Accent Budget */
-  --accent-primary: #0f766e;
-  --accent-primary-hover: #115e59;
-  --accent-primary-active: #134e4a;
-  --accent-surface: #f0fdfa;
-  --accent-border: #5eead4;
+  /* ---- 10% ZarishHealth Primary Action Budget (AA/AAA compliant button contrast) ---- */
+  --accent-primary: var(--zh-blue-600);
+  --accent-primary-hover: var(--zh-blue-700);
+  --accent-primary-active: var(--zh-blue-800);
+  --accent-surface: var(--zh-blue-50);
+  --accent-border: var(--zh-blue-200);
 
-  /* Semantic State Colors (Always Paired With Text Labels & Icons) */
-  --status-ok-fg: #14532d;
-  --status-ok-bg: #f0fdf4;
-  --status-ok-border: #86efac;
+  /* ---- Semantic State Colors (Always Paired With Text Labels; Never White on #10B981) ---- */
+  --status-ok-fg: var(--zh-ink);
+  --status-ok-bg: #ecfdf5;
+  --status-ok-border: var(--zh-green-500);
 
   --status-warn-fg: #78350f;
   --status-warn-bg: #fffbeb;
-  --status-warn-border: #fcd34d;
+  --status-warn-border: #f59e0b;
 
-  --status-crit-fg: #7f1d1d;
-  --status-crit-bg: #fef2f2;
-  --status-crit-border: #fca5a5;
+  --status-crit-fg: #881337;
+  --status-crit-bg: #fff1f2;
+  --status-crit-border: #be123c;
 
-  --status-info-fg: #1e3a8a;
-  --status-info-bg: #eff6ff;
-  --status-info-border: #93c5fd;
+  --status-info-fg: var(--zh-blue-800);
+  --status-info-bg: var(--zh-blue-50);
+  --status-info-border: var(--zh-blue-300);
 
-  /* SATS / ETAT Triage Acuity Tokens */
+  /* ---- SATS / ETAT Triage Acuity Tokens ---- */
   --triage-red-fg: #ffffff;
-  --triage-red-bg: #b91c1c;
-  --triage-yellow-fg: #451a03;
+  --triage-red-bg: #be123c;
+  --triage-yellow-fg: #02091c;
   --triage-yellow-bg: #f59e0b;
-  --triage-green-fg: #ffffff;
-  --triage-green-bg: #15803d;
+  --triage-green-fg: #02091c;
+  --triage-green-bg: #10b981;
 
-  /* Spacing & Geometry */
+  /* ---- Spacing & Geometry ---- */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -62,20 +113,20 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
 
-  /* Field Tablet Ergonomics */
+  /* ---- Field Tablet Ergonomics (>= 44x44px touch targets) ---- */
   --touch-target: 44px;
-  --header-height: 56px;
+  --header-height: 58px;
   --sidebar-width: 268px;
 
-  /* Single-Elevation Depth */
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --shadow-popover: 0 8px 20px rgba(15, 23, 42, 0.14);
+  /* ---- Single-Elevation Depth (ZarishHealth Elevation 1 & 2) ---- */
+  --shadow-card: 0 1px 2px rgba(2, 9, 28, 0.06), 0 1px 1px rgba(2, 9, 28, 0.04);
+  --shadow-popover: 0 4px 12px rgba(2, 9, 28, 0.08);
 
-  /* Motion */
+  /* ---- Motion ---- */
   --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 140ms;
 }
@@ -84,53 +135,54 @@
 :root[data-theme='sunlight'] {
   --bg-canvas: #ffffff;
   --bg-surface: #ffffff;
-  --bg-surface-alt: #f1f5f9;
-  --text-primary: #000000;
+  --bg-surface-alt: #f5f7fa;
+  --text-primary: #02091c;
   --text-secondary: #0f172a;
   --text-muted: #334155;
-  --border-subtle: #475569;
-  --border-strong: #0f172a;
-  --accent-primary: #0d5c55;
-  --accent-primary-hover: #083d38;
+  --border-subtle: #64748b;
+  --border-strong: #02091c;
+  --accent-primary: #014a93;
+  --accent-primary-hover: #003162;
 }
 
-/* Night Shift Low-Glare Mode */
-:root[data-theme='night'] {
-  --bg-canvas: #0b1120;
-  --bg-surface: #0f172a;
-  --bg-surface-alt: #1e293b;
-  --bg-surface-hover: #334155;
+/* Night Shift / Deep Navy Dark Mode (ZarishHealth Official Dark Theme: #02091C + #3D97F7) */
+:root[data-theme='night'],
+:root[data-theme='dark'] {
+  --bg-canvas: #02091c;
+  --bg-surface: #0a1a34;
+  --bg-surface-alt: #123055;
+  --bg-surface-hover: #1e3a63;
 
-  --text-primary: #f8fafc;
-  --text-secondary: #e2e8f0;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --text-inverse: #090e1a;
+  --text-inverse: #02091c;
 
-  --border-subtle: #334155;
-  --border-strong: #64748b;
-  --border-focus: #2dd4bf;
+  --border-subtle: #1e3a63;
+  --border-strong: #3d97f7;
+  --border-focus: #3d97f7;
 
-  --accent-primary: #14b8a6;
-  --accent-primary-hover: #2dd4bf;
-  --accent-primary-active: #0d9488;
-  --accent-surface: #134e4a;
-  --accent-border: #0f766e;
+  --accent-primary: #3d97f7;      /* Blue 400 — 7.4:1 AAA contrast on Deep Navy */
+  --accent-primary-hover: #6eb1f9;
+  --accent-primary-active: #017cf5;
+  --accent-surface: #003162;
+  --accent-border: #1e3a63;
 
-  --status-ok-fg: #bbf7d0;
+  --status-ok-fg: #34d399;
   --status-ok-bg: #052e16;
-  --status-ok-border: #166534;
+  --status-ok-border: #10b981;
 
   --status-warn-fg: #fde68a;
   --status-warn-bg: #451a03;
-  --status-warn-border: #92400e;
+  --status-warn-border: #f59e0b;
 
-  --status-crit-fg: #fecaca;
-  --status-crit-bg: #450a0a;
-  --status-crit-border: #991b1b;
+  --status-crit-fg: #fecdd3;
+  --status-crit-bg: #4c0519;
+  --status-crit-border: #be123c;
 
-  --status-info-fg: #bfdbfe;
-  --status-info-bg: #172554;
-  --status-info-border: #1e40af;
+  --status-info-fg: #cfe5fd;
+  --status-info-bg: #003162;
+  --status-info-border: #3d97f7;
 }
 
 *,
@@ -152,15 +204,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+h1,
+h2,
+h3 {
+  letter-spacing: var(--zh-tracking-display);
+}
+
 :focus-visible {
-  outline: 3px solid var(--border-focus);
+  outline: 2px solid var(--zh-primary);
   outline-offset: 2px;
 }
 
 .zh-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: 'tnum' 1;
 }
 
 .zh-sr-only {
