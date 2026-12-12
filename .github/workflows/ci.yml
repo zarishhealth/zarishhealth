@@ -110,3 +110,13 @@ jobs:
           else
             cargo test
           fi
+
+  documentation-smoke:
+    name: Documentation and Setup Smoke Check
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Check required docs and local Markdown links
+        run: bash scripts/dev/tests/docs-smoke.sh

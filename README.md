@@ -1,33 +1,36 @@
 # Zarish Health Ecosystem (`zarishhealth`)
 
-**Zarish Health** is an offline-first, single-binary **Clinical EHR**, **Humanitarian ERP**, and **NGO Beneficiary / MEAL** operating system engineered for disconnected primary-care clinics, refugee camp health posts, mobile outreach teams, and country missions.
+**Zarish Health** is an offline-first local application built around a Tauri native shell, a Rust application core, and a compiled web frontend. The repository also contains a separate root-level browser preview app; its role is distinct from the Tauri-facing `src-ui` frontend.
 
 ## Architectural Pillars
 
-- **Single-Binary Native Core (`src-tauri/`)**: All **34 bounded domain contexts** compile into one Rust binary using `tokio`, `axum` (`127.0.0.1:8181`), `sqlx` (**SQLCipher AES-256** encrypted SQLite WAL), and **Tauri v2** IPC. Zero Docker, Kubernetes, PostgreSQL, Redis, Kafka, JVM, Golang, or Electron.
-- **Web Standards Micro-Frontend Shell (`src-ui/`)**: `zh-mfe-shell` + **30 ES Module Micro-Frontends** (`31` ESM bundles total) authored in Semantic HTML5, modular CSS3, and strict TypeScript (`"strict": true`), bundled at build time via Vite and embedded inside the Rust binary via `rust-embed`. Zero Node.js at runtime.
-- **Global Healthcare & Humanitarian Standards**:
-  - **WHO ICD-11 MMS** (`http://id.who.int/icd/release/11/mms`) with ICD-10 crosswalks
-  - **HL7 FHIR R5** native storage + **BD-Core FHIR R4** projection bridge + **HL7 IPS** summary bundles
-  - **SNOMED CT Global Patient Set (GPS)**, **LOINC / UCUM**, **DICOMweb** (`Study`/`Series`/`SOP` UIDs)
-  - **GS1 DataMatrix / GS1-128** (`(01)` GTIN, `(17)` Expiry, `(10)` Batch/Lot, `(21)` Serial) + **WHO IEHK** kit breakdown + `+2°C to +8°C` cold-chain quarantine
-  - **WHO EWARS / DHIS2** automated outbreak thresholds
-- **Zero-Hardcoding Dynamic Hierarchy**: Scales declaratively via `/config/deployment-profiles.json` from a minimal single clinic (`minimal-clinic-starter`) up to **Community Partners International (CPI) — Bangladesh Country Mission** (`cpi-bangladesh-coxsbazar`), covering **Admin 0 through Admin 5** plus **Rohingya Camp → Block → Sub-Block** using the canonical 10-column schema (`uuid, name, description, level_id, parent_level_id, child_level_id, path, url, mapping, reference`) where **Camp level maps 1:1 to Organization Site scope**.
-- **Configuration-First Platform (`/config/`)**: Ships with **9 operational config packs** and **25 bilingual (`en`/`bn`) JSON Schema 2020-12 clinical, logistics, and NGO form packs** (`config/forms/manifest.json`) rendered by a zero-dependency Form Engine (`FormRenderer`) with deterministic calculations, skip-logic, cascading GIS pickers, and GS1 barcode parsing.
+- **Tauri and Rust application core (`src-tauri/`)**: Tauri v2 hosts the `src-ui` frontend. Rust modules provide platform, EHR, ERP, and NGO capabilities in one application. Source includes a local SQLite persistence layer, an Axum loopback API, Tauri IPC commands, an in-process event bus, and background worker modules. See the [architecture overview](docs/architecture/overview.md) for evidence and qualifications.
+- **Compiled frontend modules (`src-ui/`)**: A Vite-built shell and feature-module entrypoints are packaged as the Tauri frontend. These modules are compiled with the application; they are not separately deployed remote microfrontends.
+- **Configuration packs (`config/`)**: Repository configuration includes deployment profiles, hierarchy data, feature flags, import-map data, terminology and surveillance packs, and form schemas. Some configuration is compiled into application/frontend code and some is bundled as a resource; configuration is not uniformly runtime-loaded.
 
 ## Monorepo Layout
 
 | Directory | Purpose |
 | --- | --- |
-| `src-tauri/` | Rust core: 34 bounded domain modules, SQLCipher SQLite WAL + migrations, Tokio FHIR R5 sync worker, AES-256-GCM Google Drive backup agent, Axum HTTP + Tauri v2 IPC API, and Rust E2E/security integration tests. |
-| `src-ui/` | Web Standards frontend: `zh-mfe-shell`, 30 feature MFEs (`mfes/platform`, `mfes/ehr`, `mfes/erp`, `mfes/ngo`), non-PHI OPFS `SQLite-WASM` reference worker, Universal JSON Form Renderer, and Vitest test suite. |
-| `config/` | Declarative config packs (`deployment-profiles.json`, `hierarchy.seed.json`, `geo/bd-cpi-rohingya-hierarchy.json`, `rbac-policies.seed.json`, `terminology/*`, `surveillance/*`, `importmap.json`, `feature-flags.json`, and 25 bilingual schemas under `config/forms/`). |
-| `src/` | Interactive browser preview harness for rapid workspace inspection (`npm run dev` / `npm run build` at repo root). |
-| `.github/workflows/` | Hardened split CI (`ci.yml`) and multi-platform native release (`build-release.yml`) workflows with SHA-pinned actions and `SHA256SUMS.txt` checksums. |
+| `src-tauri/` | Tauri application and Rust modules, including API/IPC, database code and SQL migrations, domain modules, event bus, and worker implementations. |
+| `src-ui/` | Tauri-facing web frontend: Vite configuration, shell, feature modules, and browser-side SQLite-WASM cache code. |
+| `config/` | Deployment, hierarchy, feature, import-map, terminology, surveillance, and form configuration. |
+| `src/` | Separate root-level browser preview application; not the Tauri-facing frontend. |
+| `docs/architecture/` | Canonical architecture overview, domain catalog, and technology reference. |
+| `.github/workflows/` | Repository CI and release workflow definitions. |
 
-## Quick Start
+## Development and agent guidance
 
-### Verify Web Standards Frontend, Form Engine & All Config Packs
+- [Local setup](docs/development/local-setup.md) and [setup helper details](scripts/dev/README.md)
+- [Troubleshooting](docs/development/troubleshooting.md)
+- [Agent instructions](AGENTS.md)
+- [Contributor guide](CONTRIBUTING.md)
+
+## Owner-run checks
+
+The commands below are listed for the repository owner to run; they have not been run as part of this documentation change. Passing these commands would not by itself verify security, encryption, privacy, or compliance properties.
+
+### Frontend checks (`src-ui`)
 ```bash
 cd src-ui
 npm ci
@@ -36,19 +39,24 @@ npm run test
 npm run build
 ```
 
-### Verify Native Rust Core, SQLCipher Encryption, RBAC & E2E Workflows
+### Rust formatting, lint, and test commands (`src-tauri`)
 ```bash
 cd src-tauri
 cargo fmt --all -- --check
 cargo clippy --all-targets -- -D warnings
-cargo test --locked
+cargo test
 ```
 
+CI uses `cargo test --locked` when `src-tauri/Cargo.lock` exists and plain `cargo test` when it does not; this checkout has no `Cargo.lock`.
+
 ### Documentation Index
-- [Architecture Specification](./ARCHITECTURE.md)
-- [Domain & Micro-Frontend Catalog](./DOMAIN_CATALOG.md)
+- [Architecture overview](./docs/architecture/overview.md)
+- [Domain and frontend module catalog](./docs/architecture/domain-catalog.md)
+- [Technology reference](./docs/architecture/tech-stack.md)
 - [Product Requirements Document](./PRD.md)
-- [Technology Stack & Standards](./TECH_STACK.md)
 - [Security Policy](./SECURITY.md)
 - [Security Verification Walkthrough](./walkthrough.md)
 - [Contributing Guide](./CONTRIBUTING.md)
+- [Agent instructions](./AGENTS.md)
+- [Local development setup](./docs/development/local-setup.md)
+- [Troubleshooting local development](./docs/development/troubleshooting.md)
