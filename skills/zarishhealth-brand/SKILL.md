@@ -12,7 +12,7 @@ Machine-readable companion to `BRANDING.md`. Read this before producing any Zari
 ## Canonical identity references
 
 - Organization: **ZarishHealth** — <https://github.com/zarishhealth>
-- Shared organization profile and brand repository: <https://github.com/zarishhealth/.github>
+- Shared organization brand-kit repository: <https://github.com/zarishhealth/brand-kit>
 - Use “ZarishHealth” in prose and lowercase `zarishhealth` in handles, URLs, package names, and asset filenames.
 
 ## When to use
